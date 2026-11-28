@@ -1,0 +1,29 @@
+{
+  "configurations": [
+    {
+      "id": "CAE5CDA2-D724-4BFD-B04B-A94397CCC26E",
+      "name": "Verification",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "testTimeoutsEnabled": true
+  },
+  "testTargets": [
+    {
+      "parallelizable": false,
+      "selectedTests": [
+        "PeelUITests/testNavigationAndCaptureBaseline()",
+        "PeelUITests/testDashboardLargeTextAndRotation()",
+        "PeelUITests/testSearchCancelAcrossTabs()",
+        "SafetyLimitsUITests/testPresetsSliderAndConfirmedOptOutSurviveRelaunch()"
+      ],
+      "target": {
+        "containerPath": "container:Peel.xcodeproj",
+        "identifier": "FB98906D30B238960043FF14",
+        "name": "PeelUITests"
+      }
+    }
+  ],
+  "version": 1
+}
