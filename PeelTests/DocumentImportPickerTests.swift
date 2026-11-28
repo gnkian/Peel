@@ -92,16 +92,16 @@ struct DocumentImportPickerTests {
         coordinator.documentPicker(wrapper.makePicker(coordinator: coordinator), didPickDocumentsAt: [url])
         await pending?.value
         #expect(model.failure == nil)
-        #expect(model.queue.users.count == 20)
-        #expect((try await fixture.restoredModel()).mutualUsers.count == 15)
+        #expect(model.queue.users.count == 60)
+        #expect((try await fixture.restoredModel()).mutualUsers.count == 20)
 
         let backup = try #require(model.exportFile())
         defer { model.discardUnsharedExport(backup) }
         model.resetLists()
         await DocumentImportKind.backup.receive(.success(backup), model: model)?.value
         #expect(model.failure == nil)
-        #expect(model.queue.users.count == 20)
-        #expect((try await fixture.restoredModel()).reverseUsers.count == 15)
+        #expect(model.queue.users.count == 60)
+        #expect((try await fixture.restoredModel()).reverseUsers.count == 20)
     }
 
     @Test func selectedUnreadableFileKeepsPreviouslySavedState() async throws {

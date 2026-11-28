@@ -9,7 +9,7 @@ enum OperationState: Equatable {
 }
 
 enum FileOperation {
-    case zip(URL), list([URL], ListKind), restore(URL), chooseZIP, chooseRestore, export, cleanupExports, save, startup
+    case sampleArchive, zip(URL), list([URL], ListKind), restore(URL), chooseZIP, chooseRestore, export, cleanupExports, save, startup
 }
 
 struct OperationFailure: Identifiable {

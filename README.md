@@ -19,25 +19,32 @@ Peel compares follower and following lists from Instagram data exports, helping 
 <p align="center">
   <img src="Docs/assets/mutual.png" width="250" alt="Mutual connections" />
   <img src="Docs/assets/menu.png" width="250" alt="Menu" />
-  <img src="Docs/assets/peel-data.png" width="250" alt="Reset Data settings" />
+  <img src="Docs/assets/safetylimits.png" width="250" alt="Safety Limits" />
 </p>
 
 <p align="center">
-  <img src="Docs/assets/ipad.png" width="500" alt="iPad interface" />
+  <img src="Docs/assets/ipad.png" width="700" alt="iPad interface" />
 </p>
 
-## An Honest Project reflection
+## Table of Contents
 
-As an aspiring software engineer, I welcome opportunities to challenge my current abilities through independent technical assessments, constructive feedback and practical learning. I am prepared to be evaluated on my own knowledge, reasoning and problem-solving skills rather than solely on the capabilities of this application.
+- [Interface](#interface)
+- [Why to choose Peel](#why-to-choose-peel)
+- [Features](#features)
+- [Installation](#installation)
+- [Getting started with Xcode](#getting-started-with-xcode)
+- [Demo (Recruiters): Try the sample lists](#demo-try-the-sample-lists)
+- [Safety Limits](#safety-limits)
+- [Technologies](#technologies)
+- [Testing and verification](#testing-and-verification)
+- [Privacy](#privacy)
+- [Documentation](#documentation)
+- [An Honest Project reflection](#an-honest-project-reflection)
+- [License](#license)
+- [FAQ](#faq)
 
-My ambition is not simply to produce working software, but to become an engineer who understands, takes responsibility for and can confidently maintain what they build.
 
-Peel is a personal exploration of native iOS development, driven by my interest in building software that solves everyday problems.
-
-The project was developed with assisted coding, which contributed to its implementation, architecture, testing and documentation. My contributions focused on product requirements, interface decisions, manual testing and troubleshooting, while maintaining all the feedback to properly guide and produce the expected results.
-
-
-## Why Peel?
+## Why to choose Peel
 
 Many follower-management tools rely on automated account actions, unofficial integrations or external services that process personal relationship data.
 
@@ -52,7 +59,7 @@ Peel takes a different approach: local data analysis combined with guided manual
 | Password collection | No native password-entry form | Depends on implementation |
 | User control | Individual account decisions | May support automated bulk actions |
 
-### A lower-risk approach
+### The safest approach possible
 
 Peel deliberately avoids automated following and unfollowing, background account actions and private account-action APIs.
 
@@ -62,9 +69,12 @@ By avoiding automated account actions, Peel reduces exposure to risks specifical
 
 The application also avoids requiring users to upload their complete relationship graph to a dedicated tracking backend.
 
-These design choices reduce specific risks but do not guarantee protection against account restrictions or suspension. Instagram may still apply activity limits, security challenges or other enforcement measures.
+Configurable Safety Limits help pace daily profile reviews, with saved daily usage and warnings when the selected allowance is reached. These are Peel review limits, not Instagram action limits or a guarantee of account safety.
+
+These design choices reduce specific risks efficiently near almost impossible to get restricts, but do not guarantee protection against account restrictions or suspension. Instagram may still apply activity limits, security challenges or other enforcement measures.
 
 Users remain responsible for their account activity.
+Peel attempts to select the safest approach possible.
 
 ## Features
 
@@ -74,10 +84,11 @@ Users remain responsible for their account activity.
 - Search, sorting, filtering and exclusions. Excluded accounts are skipped in all three review tabs and remain accessible through the All and Excluded filters.
 - Guided manual profile review.
 - Persistent review progress.
+- Configurable daily Safety Limits and offline Safety Guidelines with official Instagram resource links.
 - Checks for newer GitHub releases at startup and through Menu → About → Check for Updates, with manual installation only.
 - Private profile-photo caching, with storage size and confirmed clearing in Menu → Reset Data.
 - JSON backup and restoration.
-- Isolated Demo Mode with sample data.
+- Bundled sample lists imported into the normal workspace through the Debug menu.
 - Native iPhone and iPad layouts.
 
 The **Mass Unfollow** feature is a guided manual review workflow, not an automated unfollowing mechanism.
@@ -198,32 +209,42 @@ The simulator is the recommended environment for technical evaluation.
 
 No third-party package installation, API keys or backend configuration is required.
 
-## Try Demo Mode
+## Demo: Try the sample lists
 
-For initial evaluation, use Demo Mode rather than personal Instagram data.
+### Are you a Recruiter?
 
-No Instagram account or personal data export is required.
+For initial evaluation, use the bundled sample lists rather than a personal Instagram data export. No Instagram account is required to import the lists and explore relationship analysis.
 
-1. Open Peel.
-2. Hold the Peel logo for five seconds.
-3. Select **Import Sample Archive** on **Review**.
-4. Explore the sample relationships and review functionality.
+1. Open Peel and select **Menu**.
+2. Tap the application **Version** five times.
+3. Dismiss the **Debug mode activated** popup, then open **Debug** below Version.
+4. Select **Load Sample Lists**.
+5. Read the replacement warning. If you have existing data, export a backup from **Menu → Backup** before continuing. Select **I Have Backed Up** to confirm, or **Cancel** to leave your data unchanged.
+6. Explore **Review**, **Unfollowers**, **Followers** and **Mutual** using the normal interface.
 
-The bundled archive contains 50 sample accounts with fictional relationships and timestamps:
+The bundled archive contains 100 public company handles with fictional relationships:
 
-- 15 mutual connections.
-- 20 accounts that do not follow back.
-- 15 followers you do not follow back.
+- 20 mutual connections.
+- 60 accounts that do not follow back.
+- 20 followers you do not follow back.
 
-Demo Mode is designed to keep sample data separate from personal review data.
+Sample lists are an imported preset in the normal workspace, not a separate Demo Mode. Loading them replaces your current lists and exclusions and resets your review progress. Your Instagram login, Safety Limits settings and daily usage remain unchanged. If importing, validation or saving fails, your existing personal data is preserved.
 
-Sample accounts load profile photos using the same Instagram profile-photo requests as other accounts. Photos require internet access; if unavailable, Peel shows its standard placeholder. Importing the bundled sample archive itself does not require network access.
+Try searching, sorting, filtering, exclusions, profile review, saving progress and restoring a JSON backup. Sample accounts load profile photos using the same Instagram profile-photo requests as other accounts. Photos require internet access. If unavailable, Peel shows its standard placeholder. Importing the bundled sample archive itself does not require network access.
 
-Select **Exit Demo** to return to the normal application. After importing the sample archive, choose **Keep Sample Lists** to retain the sample relationships and Demo Mode review progress in an empty normal workspace. **Cancel** keeps Demo Mode active; **Exit Without Sample Lists** leaves personal data unchanged.
+Profile browsing uses the normal Instagram browser and genuine login workflow. Peel does not falsely confirm login. Instagram may require you to sign in, and any actions you choose to take there are real. Sample relationships remain fictional and do not describe your Instagram account. Peel does not automatically follow or unfollow accounts.
 
-Peel never replaces existing personal lists or progress with sample data. To use sample lists in the normal workspace, first save a backup and reset your personal lists, then import the sample archive in Demo Mode and keep it when exiting.
+The Debug menu also provides **Preview Fake Update**, **Hard Reset** and **Exit Debug Mode**. The update preview shows the changelog interface without checking for updates or downloading anything. Hard Reset requires confirmation and clears app data and settings, so export a backup first. Exit Debug Mode hides the Debug menu and requires five Version taps to reveal it again. It does not remove imported lists or their progress.
 
-Outside Demo Mode, confirm your own Instagram login to browse the sample accounts and use the normal manual review workflow. Live browsing and profile photos require network access. Sample relationships remain fictional and do not describe your Instagram account.
+For automated keyboard-dragging verification, run `testKeyboardDraggingAcrossTabs()` on a real iPhone. DeviceHub may not launch the simulator software keyboard, causing the existing availability guard to skip the test. See the [testing documentation](Docs/Testing.md) for the verified results and device requirements.
+
+## Safety Limits
+
+Open **Menu → Safety Limits** to enable or disable the daily profile review limit and configure it from 25 to 100 profiles per day. Peel provides presets of 25 for new accounts under 12 months old and 100 for established accounts aged 12 months or more. These are Peel recommendations, not official Instagram allowances.
+
+Daily usage is saved, and previously reviewed profiles are not counted again when navigating backward. When the allowance is reached, Peel warns you and restricts further Unfollowers review. Increasing the limit above the current daily usage restores review availability.
+
+The counter tracks profile reviews, not confirmed unfollows. Safety Limits cannot prevent actions taken outside Peel or guarantee protection from Instagram restrictions. **Safety Guidelines** provides offline guidance and official Instagram resource links. Opening those external resources requires internet access.
 
 ## Technologies
 
@@ -266,8 +287,43 @@ Local processing does not mean the entire application operates offline. Website 
 - [Instagram integration](Docs/Instagram-Dependencies.md)
 - [Release readiness](Docs/Release-Readiness.md)
 
+## An Honest Project reflection
+
+As an aspiring software engineer, I welcome opportunities to challenge my current abilities through independent technical assessments, constructive feedback and practical learning. I am prepared to be evaluated on my own knowledge, reasoning and problem-solving skills rather than solely on the capabilities of this application.
+
+My ambition is not simply to produce working software, but to become an engineer who understands, takes responsibility for and can confidently maintain what they build.
+
+Peel is a personal exploration of native iOS development, driven by my interest in building software that solves everyday problems.
+
+The project was developed with assisted coding, which contributed to its implementation, architecture, testing and documentation. My contributions focused on product requirements, interface decisions, manual testing and troubleshooting, while maintaining all the feedback to properly guide and produce the expected results.
 ## License
 
 [MIT License](LICENSE)
 
 [GitHub](https://github.com/gnkian) · [LinkedIn](https://www.linkedin.com/in/ioannisgnk)
+
+## FAQ
+
+**How can i verify the app is not malicious?**  
+Inspect the source code, the whole point of this project to be open is for the users to confirm its code safe to use, if you don't know anything about the code you may seek help from experienced engineers to help you understand it.
+
+**Is Peel safe to use?**  
+Peel tries to take the safest approach possible, it does not automate Instagram account actions. Safety Limits encourage responsible usage but cannot guarantee a 100% protection against Instagram restrictions.
+
+**Is my data private?**  
+Correct, everything is local, Imported lists and review progress remain stored locally. Peel does not require a separate account or backend service.
+
+**Does Peel access my Instagram credentials?**  
+Νο, You only login to Webkit, Authentication takes place directly through Instagram's website. Peel does not request your password.
+
+**How do i protect my Instagram Account?**
+In Menu, Tap Safety Limits and then Safety Guidelines, there you can find out recommended information regarding protection for your account, do not use this tool or any other tool if you have been flagged, contact me, open an issue here, and i can proceed with further investigation.
+
+**Can I try Peel without personal data?**  
+Absolutely. Tap the version number five times to unlock Debug and select **Load Sample Lists**.
+
+**Can I lose my progress?**  
+Replacing lists, resetting data or uninstalling Peel may remove saved progress. Create a backup of your progress in Menu > Backup.
+
+**Is Peel affiliated with Instagram?**  
+No. Peel is an independent, open-source project, distributed under the MIT License.

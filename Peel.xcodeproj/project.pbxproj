@@ -10,11 +10,14 @@
 		A00000000000000000000004 /* PeelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001 /* PeelApp.swift */; };
 		A00000000000000000000014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* Assets.xcassets */; };
 		B12300000000000000000001 /* Peel-Sample-Archive.zip in Resources */ = {isa = PBXBuildFile; fileRef = B12300000000000000000002 /* Peel-Sample-Archive.zip */; };
+		FB1F619730B8D564002D9815 /* SafetyLimits.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1F619630B8D564002D9815 /* SafetyLimits.swift */; };
+		FB1F619930B8D565002D9815 /* PeelSafetyLimitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1F619830B8D565002D9815 /* PeelSafetyLimitsView.swift */; };
 		FB3C2C3430B6464500B0BAF5 /* DocumentImportPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB3C2C3330B6464500B0BAF5 /* DocumentImportPicker.swift */; };
 		FB66BB6430B72E8D007AF091 /* AvatarDiskCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB66BB6330B72E8D007AF091 /* AvatarDiskCache.swift */; };
 		FB66BB6830B744C3007AF091 /* ReleaseUpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB66BB6730B744C3007AF091 /* ReleaseUpdateChecker.swift */; };
+		FB7F8E3530B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7F8E3430B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift */; };
+		FB7F8E3730B8FC3300BF4C76 /* PeelDemoAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7F8E3630B8FC3300BF4C76 /* PeelDemoAccounts.swift */; };
 		FB98908430B239330043FF14 /* PeelTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908330B239330043FF14 /* PeelTheme.swift */; };
-		FB98908630B239340043FF14 /* PeelDemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908530B239340043FF14 /* PeelDemoMode.swift */; };
 		FB98908830B239340043FF14 /* PeelProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908730B239340043FF14 /* PeelProgressBar.swift */; };
 		FB98908A30B239340043FF14 /* QueueState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908930B239340043FF14 /* QueueState.swift */; };
 		FB98908C30B239350043FF14 /* ProgressFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908B30B239350043FF14 /* ProgressFile.swift */; };
@@ -62,6 +65,7 @@
 		FB98914630B337740043FF14 /* UsernameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98914530B337740043FF14 /* UsernameRules.swift */; };
 		FB98914A30B337750043FF14 /* ZIPArchiveReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98914930B337750043FF14 /* ZIPArchiveReader.swift */; };
 		FB98914C30B33F5A0043FF14 /* TemporaryExportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98914B30B33F5A0043FF14 /* TemporaryExportStore.swift */; };
+		FBEDED4A30B9BF5A001C2D2A /* PeelUpdateSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBEDED4930B9BF5A001C2D2A /* PeelUpdateSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,13 +91,16 @@
 		A00000000000000000000003 /* Peel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Peel.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000000013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B12300000000000000000002 /* Peel-Sample-Archive.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = "Peel-Sample-Archive.zip"; sourceTree = "<group>"; };
+		FB1F619630B8D564002D9815 /* SafetyLimits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyLimits.swift; sourceTree = "<group>"; };
+		FB1F619830B8D565002D9815 /* PeelSafetyLimitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelSafetyLimitsView.swift; sourceTree = "<group>"; };
 		FB3C2C3330B6464500B0BAF5 /* DocumentImportPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentImportPicker.swift; sourceTree = "<group>"; };
 		FB66BB6330B72E8D007AF091 /* AvatarDiskCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarDiskCache.swift; sourceTree = "<group>"; };
 		FB66BB6730B744C3007AF091 /* ReleaseUpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseUpdateChecker.swift; sourceTree = "<group>"; };
+		FB7F8E3430B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelSafetyGuidelinesView.swift; sourceTree = "<group>"; };
+		FB7F8E3630B8FC3300BF4C76 /* PeelDemoAccounts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelDemoAccounts.swift; sourceTree = "<group>"; };
 		FB98906330B237F70043FF14 /* PeelTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeelTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB98906E30B238960043FF14 /* PeelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB98908330B239330043FF14 /* PeelTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelTheme.swift; sourceTree = "<group>"; };
-		FB98908530B239340043FF14 /* PeelDemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelDemoMode.swift; sourceTree = "<group>"; };
 		FB98908730B239340043FF14 /* PeelProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelProgressBar.swift; sourceTree = "<group>"; };
 		FB98908930B239340043FF14 /* QueueState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueState.swift; sourceTree = "<group>"; };
 		FB98908B30B239350043FF14 /* ProgressFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressFile.swift; sourceTree = "<group>"; };
@@ -141,6 +148,7 @@
 		FB98914530B337740043FF14 /* UsernameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsernameRules.swift; sourceTree = "<group>"; };
 		FB98914930B337750043FF14 /* ZIPArchiveReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZIPArchiveReader.swift; sourceTree = "<group>"; };
 		FB98914B30B33F5A0043FF14 /* TemporaryExportStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryExportStore.swift; sourceTree = "<group>"; };
+		FBEDED4930B9BF5A001C2D2A /* PeelUpdateSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelUpdateSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -262,7 +270,6 @@
 		FB98907930B239300043FF14 /* Demo */ = {
 			isa = PBXGroup;
 			children = (
-				FB98908530B239340043FF14 /* PeelDemoMode.swift */,
 			);
 			path = Demo;
 			sourceTree = "<group>";
@@ -280,6 +287,8 @@
 				FB9890E430B23F490043FF14 /* BrowserLoadState.swift */,
 				FB98912730B253D30043FF14 /* AccountListOptions.swift */,
 				FB98914530B337740043FF14 /* UsernameRules.swift */,
+				FB1F619630B8D564002D9815 /* SafetyLimits.swift */,
+				FB7F8E3630B8FC3300BF4C76 /* PeelDemoAccounts.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -360,6 +369,9 @@
 				FB9890B730B2393D0043FF14 /* PeelLicenseView.swift */,
 				FB9890BB30B2393D0043FF14 /* PeelMenuView.swift */,
 				FB98912F30B2596A0043FF14 /* PeelPrivacyView.swift */,
+				FB1F619830B8D565002D9815 /* PeelSafetyLimitsView.swift */,
+				FB7F8E3430B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift */,
+				FBEDED4930B9BF5A001C2D2A /* PeelUpdateSheet.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -553,12 +565,14 @@
 				FB98913030B2596A0043FF14 /* PeelPrivacyView.swift in Sources */,
 				FB98909A30B239370043FF14 /* UsernameParser.swift in Sources */,
 				A00000000000000000000004 /* PeelApp.swift in Sources */,
+				FBEDED4A30B9BF5A001C2D2A /* PeelUpdateSheet.swift in Sources */,
 				FB9890BE30B2393E0043FF14 /* PeelTabs.swift in Sources */,
 				FB9890DF30B23EB10043FF14 /* OperationFeedback.swift in Sources */,
 				FB98909430B239360043FF14 /* ListKind.swift in Sources */,
 				FB98908C30B239350043FF14 /* ProgressFile.swift in Sources */,
 				FB9890D130B23D8E0043FF14 /* OperationState.swift in Sources */,
 				FB98914C30B33F5A0043FF14 /* TemporaryExportStore.swift in Sources */,
+				FB1F619730B8D564002D9815 /* SafetyLimits.swift in Sources */,
 				FB9890A830B2393A0043FF14 /* ContentView.swift in Sources */,
 				FB98908E30B239350043FF14 /* PeelModel.swift in Sources */,
 				FB9890A630B239390043FF14 /* BrowserSheet.swift in Sources */,
@@ -582,14 +596,16 @@
 				FB9890E730B23F490043FF14 /* InstagramNavigationCoordinator.swift in Sources */,
 				FB9890CF30B23D8D0043FF14 /* PeelError.swift in Sources */,
 				FB3C2C3430B6464500B0BAF5 /* DocumentImportPicker.swift in Sources */,
+				FB7F8E3530B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift in Sources */,
+				FB1F619930B8D565002D9815 /* PeelSafetyLimitsView.swift in Sources */,
 				FB9890D930B23D900043FF14 /* ImportService.swift in Sources */,
-				FB98908630B239340043FF14 /* PeelDemoMode.swift in Sources */,
 				FB9890B230B2393C0043FF14 /* RelationshipListView.swift in Sources */,
 				FB98914630B337740043FF14 /* UsernameRules.swift in Sources */,
 				FB9890E530B23F490043FF14 /* BrowserLoadState.swift in Sources */,
 				FB9890D530B23D900043FF14 /* SavedStateValidator.swift in Sources */,
 				FB9890B430B2393C0043FF14 /* PeelExclusionsView.swift in Sources */,
 				FB66BB6830B744C3007AF091 /* ReleaseUpdateChecker.swift in Sources */,
+				FB7F8E3730B8FC3300BF4C76 /* PeelDemoAccounts.swift in Sources */,
 				FB98908A30B239340043FF14 /* QueueState.swift in Sources */,
 				FB9890E130B23F480043FF14 /* InstagramEndpoints.swift in Sources */,
 				FB9890AE30B2393B0043FF14 /* ActivitySheet.swift in Sources */,
@@ -656,6 +672,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 4;
+				MARKETING_VERSION = 1.1.0;
 				DEVELOPMENT_TEAM = A8GPU5Y466;
 				ENABLE_TESTABILITY = YES;
 				EXECUTABLE_NAME = "$(PRODUCT_NAME)";
@@ -677,6 +695,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 4;
+				MARKETING_VERSION = 1.1.0;
 				DEVELOPMENT_TEAM = A8GPU5Y466;
 				ENABLE_TESTABILITY = NO;
 				EXECUTABLE_NAME = "$(PRODUCT_NAME)";
@@ -728,7 +748,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = A8GPU5Y466;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -752,7 +772,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.2;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -807,7 +827,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = A8GPU5Y466;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -825,7 +845,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.2;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = org.iangnk.PeelTests;
@@ -877,7 +897,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = A8GPU5Y466;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -901,7 +921,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.2;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -955,7 +975,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = A8GPU5Y466;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -973,7 +993,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.2;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = org.iangnk.PeelUITests;

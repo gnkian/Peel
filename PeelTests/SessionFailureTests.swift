@@ -10,20 +10,17 @@ private final class MockSession: InstagramSessionServicing {
 
 @MainActor
 struct SessionFailureTests {
-    @Test func demoCannotClearRealSessionOrImportRealData() async throws {
+    @Test func loadingSampleNeverTouchesTheRealSessionOrConfirmsLogin() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
         let session = MockSession()
-        let importer = ControlledImporter()
-        let model = PeelModel(demo: true, defaults: fixture.defaults, importer: importer, session: session)
-        let before = model.followingNames
-        await model.signOut()
-        await model.importZIP(URL(fileURLWithPath: "/fixture.zip")).value
-        await model.restore(URL(fileURLWithPath: "/fixture.json")).value
+        let model = PeelModel(defaults: fixture.defaults, session: session)
+        await model.reloadSavedData().value
+        await model.importSampleArchive().value
+        #expect(model.failure == nil)
         #expect(session.signOuts == 0)
-        #expect(await importer.count == 0)
-        #expect(model.followingNames == before)
-        #expect(model.instagramLoginConfirmed)
+        #expect(!model.instagramLoginConfirmed)
+        #expect(model.sampleAccounts.count == 100)
     }
 
     @Test func liveLogoutPreservesListsAndReviewState() async throws {

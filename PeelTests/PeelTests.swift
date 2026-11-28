@@ -281,23 +281,17 @@ struct ModelBaselineTests {
         #expect(reloaded.instagramLoginConfirmed)
     }
 
-    @Test func demoModelCannotWriteIntoRealPersistenceOrOpenReview() throws {
+    @Test func unconfirmedSampleReplacementPreservesRealPersistenceAndLogin() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
-        fixture.defaults.set(LegacyFixtures.queue, forKey: "peel-native-queue-v1")
-        fixture.defaults.set(LegacyFixtures.preferences, forKey: "peel-native-preferences-v1")
-        fixture.defaults.set(false, forKey: "peel-instagram-login-confirmed")
-        let model = PeelModel(demo: true, defaults: fixture.defaults)
-        #expect(model.isDemo)
-        #expect(!model.isRestoring)
-        model.startBrowser(mode: .unfollow)
-        #expect(model.instagramUser == nil)
-        model.instagramLoginConfirmed = true
-        model.toggleExclude("peel_demo_extra")
-        model.resetLists()
-        #expect(fixture.defaults.data(forKey: "peel-native-queue-v1") == LegacyFixtures.queue)
-        #expect(fixture.defaults.data(forKey: "peel-native-preferences-v1") == LegacyFixtures.preferences)
-        #expect(!fixture.defaults.bool(forKey: "peel-instagram-login-confirmed"))
+        fixture.defaults.set(LegacyFixtures.queue, forKey: DefaultsProgressStore.queueKey)
+        fixture.defaults.set(LegacyFixtures.preferences, forKey: DefaultsProgressStore.preferencesKey)
+        let model = try await fixture.restoredModel()
+        await model.importSampleArchive().value
+        #expect(model.failure?.error == .invalidBackup)
+        #expect(!model.instagramLoginConfirmed)
+        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.queueKey) == LegacyFixtures.queue)
+        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.preferencesKey) == LegacyFixtures.preferences)
     }
 
     @Test func malformedZIPPreservesPreviousListsAndProgress() async throws {

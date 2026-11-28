@@ -9,4 +9,5 @@ struct ProgressFile: Codable, Sendable {
     var mutualReviewed: [String]? = nil
     var importedFollowing: [String]? = nil
     var importedFollowers: [String]? = nil
+    var sampleAccounts: [String]? = nil
 }

@@ -1,0 +1,31 @@
+{
+  "configurations": [
+    {
+      "id": "A61E379E-9855-49C3-B39E-7837EBCE3EC3",
+      "name": "Verification",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "testTimeoutsEnabled": true
+  },
+  "testTargets": [
+    {
+      "parallelizable": false,
+      "target": {
+        "containerPath": "container:Peel.xcodeproj",
+        "identifier": "FB98906230B237F70043FF14",
+        "name": "PeelTests"
+      }
+    },
+    {
+      "parallelizable": false,
+      "target": {
+        "containerPath": "container:Peel.xcodeproj",
+        "identifier": "FB98906D30B238960043FF14",
+        "name": "PeelUITests"
+      }
+    }
+  ],
+  "version": 1
+}

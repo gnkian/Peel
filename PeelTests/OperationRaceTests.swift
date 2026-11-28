@@ -16,12 +16,11 @@ struct OperationRaceTests {
 
     @Test(arguments: ImportSource.allCases)
     func importRejectsConflictingEditsAndUnlocksAfterCompletion(source: ImportSource) async throws {
-        let demo = source == .sample
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
         let importer = ControlledImporter()
-        let model = PeelModel(demo: demo, defaults: fixture.defaults, importer: importer)
-        if !demo { await model.reloadSavedData().value }
+        let model = PeelModel(defaults: fixture.defaults, importer: importer)
+        await model.reloadSavedData().value
         model.followingNames = ["existing", "mutual"]
         model.followerNames = ["follower", "mutual"]
         model.compare()
@@ -32,7 +31,7 @@ struct OperationRaceTests {
         case .following: task = model.importList([url], kind: .following)
         case .followers: task = model.importList([url], kind: .followers)
         case .restore: task = model.restore(url)
-        case .sample: task = model.importSampleArchive()
+        case .sample: task = model.importSampleArchive(replacingExisting: true)
         }
         try await wait(importer, count: 1)
         #expect(!model.canEditLists)
@@ -68,7 +67,7 @@ struct OperationRaceTests {
         }
         model.toggleExclude("replacement")
         #expect(model.excluded.contains("replacement"))
-        if !demo {
+        do {
             let restored = try await fixture.restoredModel()
             #expect(restored.queue.users == model.queue.users)
             #expect(restored.followingNames == model.followingNames)

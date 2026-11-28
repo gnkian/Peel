@@ -2,9 +2,19 @@ import SwiftUI
 
 struct PeelMenuView: View {
     @Environment(ReleaseUpdateChecker.self) private var updateChecker
-    @Environment(\.openURL) private var openURL
+    var onHardReset: () async throws -> Void = {}
+    @State private var showHardReset = false
+    @State private var isResetting = false
+    @State private var hardResetFailed = false
     @State private var updateResult: ReleaseUpdateChecker.Result?
     @EnvironmentObject private var model: PeelModel
+    @State private var debugUnlocked = false
+    @State private var showsDebugActivation = false
+    private enum MenuRoute: Hashable { case debug }
+    @State private var navigationPath: [MenuRoute] = []
+    @State private var showsSampleReplacement = false
+    @State private var showsUpdatePreview = false
+    @State private var versionTapCount = 0
     @State private var importRequest: DocumentImportKind?
     @State private var guideImportRequest: DocumentImportKind?
     @State private var shareFile: URL?
@@ -18,11 +28,13 @@ struct PeelMenuView: View {
     @State private var showCacheError = false
     @State private var cacheSizeAvailable = false
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             Form {
                 Section("Your Data") {
-                    Button { showExportGuide = true } label: { Label("Save Progress", systemImage: "square.and.arrow.up") }
-                    Button { if model.requireLiveMode() { importRequest = .backup } } label: { Label("Restore Progress", systemImage: "square.and.arrow.down") }
+                    NavigationLink { backupView } label: {
+                        Label("Backup", systemImage: "externaldrive")
+                    }
+                    .accessibilityIdentifier("backupMenu")
                     NavigationLink { resetDataView } label: {
                         Label("Reset Data", systemImage: "arrow.counterclockwise")
                     }
@@ -34,56 +46,81 @@ struct PeelMenuView: View {
                     NavigationLink { PeelPrivacyView() } label: {
                         Label("Privacy & Storage", systemImage: "lock.shield")
                     }
+                    NavigationLink { PeelSafetyLimitsView(limits: model.safetyLimits) } label: {
+                        Label("Safety Limits", systemImage: "shield.lefthalf.filled")
+                    }
+                    .accessibilityIdentifier("safetyLimitsMenu")
                     NavigationLink { PeelLicenseView() } label: {
                         Label("License", systemImage: "doc.text")
                     }
                 }
-                Section("About") {
-                    Label("By Ian Gnk", systemImage: "heart.fill")
-                    Link(destination: URL(string: "https://github.com/gnkian/")!) {
-                        Label { Text("GitHub") } icon: { Image("GitHubIcon").resizable().scaledToFit().frame(width: 20, height: 20) }
-                    }
-                    Link(destination: URL(string: "https://www.linkedin.com/in/ioannisgnk")!) {
-                        Label { Text("LinkedIn") } icon: { Image("LinkedInIcon").resizable().scaledToFit().frame(width: 20, height: 20) }
-                    }
-                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                        LabeledContent {
-                            Text(verbatim: version)
-                        } label: {
-                            Label("Version", systemImage: "info.circle")
-                        }
+                Section("About Peel") {
+                    NavigationLink { authorView } label: {
+                        Label("By Ian Gnk", systemImage: "heart.fill")
                     }
                     Button {
-                        Task { updateResult = await updateChecker.checkManually() }
+                        Task {
+                            let result = await updateChecker.checkManually()
+                            if case .available(let update) = result {
+                                updateChecker.present(update)
+                            } else {
+                                updateResult = result
+                            }
+                        }
                     } label: {
                         Label(updateChecker.isChecking ? LocalizedStringResource("Checking for Updates…") : LocalizedStringResource("Check for Updates"),
                               systemImage: "arrow.triangle.2.circlepath")
                     }
                     .disabled(updateChecker.isChecking)
                     .accessibilityIdentifier("checkForUpdates")
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                        Button {
+                            guard !debugUnlocked else { return }
+                            versionTapCount += 1
+                            if versionTapCount == 5 {
+                                versionTapCount = 0
+                                showsDebugActivation = true
+                            }
+                        } label: {
+                            LabeledContent {
+                                Text(verbatim: version)
+                            } label: {
+                                Label("Version", systemImage: "info.circle")
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Tap five times to reveal Debug"))
+                        .accessibilityValue(debugUnlocked ? Text("Debug unlocked") : Text("Debug locked"))
+                        .accessibilityIdentifier("debugVersion")
+                    }
+                    if debugUnlocked {
+                        NavigationLink(value: MenuRoute.debug) {
+                            Label("Debug", systemImage: "ladybug")
+                        }
+                        .accessibilityIdentifier("debugMenu")
+                    }
                 }
             }
             .scrollContentBackground(.hidden).background(bg.ignoresSafeArea())
             
+            .alert("Debug mode activated", isPresented: $showsDebugActivation) {
+                Button("OK") { debugUnlocked = true }
+            }
+            .navigationDestination(for: MenuRoute.self) { _ in debugView }
             .navigationTitle("Menu")
             .navigationBarTitleDisplayMode(.inline)
             .alert(updateAlertTitle, isPresented: Binding(
                 get: { updateResult != nil },
                 set: { if !$0 { updateResult = nil } }
             ), presenting: updateResult) { result in
-                if case .available(let update) = result {
-                    Button("View Release") { openURL(update.url) }
-                    Button("Not Now", role: .cancel) { }
-                } else {
-                    Button("OK", role: .cancel) { }
-                }
+                Button("OK", role: .cancel) { }
             } message: { result in
                 switch result {
                 case .available(let update):
-                    Text("Peel \(update.version) is available. Open GitHub to view the release. Updates are installed manually.")
-                case .current(let installed, let latest):
-                    Text("Installed version: \(installed). Latest release: \(latest).",
-                         comment: "The first variable is the installed app version; the second is the latest published release version.")
+                    Text("Peel \(update.version) is available.")
+                case .current:
+                    Text("You have the latest version.")
                 case .unavailable:
                     Text("Please try again later.")
                 }
@@ -134,17 +171,10 @@ struct PeelMenuView: View {
                 .presentationDetents([.medium, .large])
             }
             .documentImporter(request: $importRequest, model: model)
-            .background {
-                if let file = shareFile {
-                    ActivitySheet(items: [file], beginActivity: { model.beginExportSharing(file) }, onDismiss: {
-                        if shareFile == file { shareFile = nil }
-                    })
-                    .id(file)
-                }
-            }
+
 
         }
-        .operationFeedback(model: model, enabled: !showExportGuide, chooseRestore: model.isDemo ? nil : { importRequest = .backup })
+        .operationFeedback(model: model, enabled: !showExportGuide, chooseRestore: { importRequest = .backup })
         .tint(.primary)
     }
 
@@ -155,6 +185,125 @@ struct PeelMenuView: View {
             return installed == latest ? "You’re Up to Date" : "No Update Available"
         case .unavailable: return "Could Not Check for Updates"
         case nil: return "Check for Updates"
+        }
+    }
+
+    private var authorView: some View {
+        Form {
+            if let githubURL = URL(string: "https://github.com/gnkian/") {
+                Link(destination: githubURL) {
+                    Label {
+                        Text("GitHub")
+                    } icon: {
+                        Image("GitHubIcon").resizable().scaledToFit().frame(width: 20, height: 20)
+                    }
+                }
+            }
+            if let linkedInURL = URL(string: "https://www.linkedin.com/in/ioannisgnk") {
+                Link(destination: linkedInURL) {
+                    Label {
+                        Text("LinkedIn")
+                    } icon: {
+                        Image("LinkedInIcon").resizable().scaledToFit().frame(width: 20, height: 20)
+                    }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(bg.ignoresSafeArea())
+        .navigationTitle("By Ian Gnk")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var backupView: some View {
+        Form {
+            Button { showExportGuide = true } label: {
+                Label("Save Progress", systemImage: "square.and.arrow.up")
+            }
+            Button { importRequest = .backup } label: {
+                Label("Restore Progress", systemImage: "square.and.arrow.down")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(bg.ignoresSafeArea())
+        .navigationTitle("Backup")
+        .navigationBarTitleDisplayMode(.inline)
+        .background {
+            if let file = shareFile {
+                ActivitySheet(items: [file], beginActivity: { model.beginExportSharing(file) }, onDismiss: {
+                    if shareFile == file { shareFile = nil }
+                })
+                .id(file)
+            }
+        }
+    }
+
+    private var debugView: some View {
+        Form {
+            Button {
+                showsSampleReplacement = true
+            } label: {
+                Label("Load Sample Lists", systemImage: "doc.zipper")
+            }
+            .disabled(!model.canSaveSampleLists)
+            .accessibilityIdentifier("loadDemoAccounts")
+            Button { showsUpdatePreview = true } label: {
+                Label("Preview Fake Update", systemImage: "arrow.down.circle")
+            }
+            .accessibilityIdentifier("fakeUpdate")
+            Button(role: .destructive) { showHardReset = true } label: {
+                Label(isResetting ? "Resetting…" : "Hard Reset", systemImage: "trash")
+            }
+            .accessibilityIdentifier("hardReset")
+            Button {
+                navigationPath.removeAll()
+                debugUnlocked = false
+                versionTapCount = 0
+            } label: {
+                Label("Exit Debug Mode", systemImage: "rectangle.portrait.and.arrow.right")
+            }
+            .accessibilityIdentifier("exitDebugMode")
+        }
+        .disabled(isResetting)
+        .scrollContentBackground(.hidden)
+        .background(bg.ignoresSafeArea())
+        .sheet(isPresented: $showsUpdatePreview) {
+            PeelUpdateSheet(update: ReleaseUpdateChecker.preview)
+        }
+        .alert("Replace Saved Lists?", isPresented: $showsSampleReplacement) {
+            Button("I Have Backed Up", role: .destructive) { model.importSampleArchive(replacingExisting: true) }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Loading sample lists replaces your current lists and exclusions and resets your review progress. Have you backed up your progress? Export a backup from Menu → Backup before continuing. Your Instagram login, Safety Limits settings and daily usage remain unchanged.")
+        }
+        .navigationTitle("Debug")
+        .navigationBarTitleDisplayMode(.inline)
+        .alert("Hard Reset Peel?", isPresented: $showHardReset) {
+            Button("Hard Reset", role: .destructive) {
+                guard !isResetting else { return }
+                isResetting = true
+                Task {
+                    do {
+                        try await onHardReset()
+                        showsUpdatePreview = false
+                        navigationPath.removeAll()
+                        debugUnlocked = false
+                        versionTapCount = 0
+                        isResetting = false
+                    } catch {
+                        isResetting = false
+                        hardResetFailed = true
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Deletes saved lists, progress, login, cached photos and settings and restores first-launch prompts. Export a backup from Menu → Backup before continuing.")
+        }
+        .alert("Could Not Complete Reset", isPresented: $hardResetFailed) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Please try again.")
         }
     }
 
@@ -179,7 +328,6 @@ struct PeelMenuView: View {
             .disabled(avatarStore.isClearingCache)
             .accessibilityIdentifier("clearPhotoCache")
             Button(role: model.instagramLoginConfirmed ? .destructive : nil) {
-                guard model.requireLiveMode() else { return }
                 if model.instagramLoginConfirmed { showLogoutConfirmation = true }
                 else { showingLogin = true }
             } label: {
@@ -225,7 +373,7 @@ struct PeelMenuView: View {
         }
         .alert("Log out of Instagram?", isPresented: $showLogoutConfirmation) {
             Button("Log Out", role: .destructive) {
-                guard !model.isDemo, model.instagramLoginConfirmed else { return }
+                guard model.instagramLoginConfirmed else { return }
                 loggingOut = true
                 Task {
                     await model.signOut()

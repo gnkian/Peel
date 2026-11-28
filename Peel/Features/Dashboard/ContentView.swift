@@ -3,7 +3,6 @@ import SwiftUI
 // Review is the single entry point. Existing review screens remain separate.
 struct ContentView: View {
     @EnvironmentObject private var model: PeelModel
-    @EnvironmentObject private var demoMode: PeelDemoMode
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 34
     @ScaledMetric(relativeTo: .title) private var countSize = 30
@@ -11,7 +10,7 @@ struct ContentView: View {
     @State private var importRequest: DocumentImportKind?
     @State private var showingExportGuide = false
 
-    private var ready: Bool { model.instagramLoginConfirmed && model.queue.mode == "comparison" }
+    private var ready: Bool { model.canEvaluateLists && model.queue.mode == "comparison" }
     private var remaining: Int { model.remaining }
 
     var body: some View {
@@ -24,13 +23,8 @@ struct ContentView: View {
                             .scaledToFit()
                             .frame(width: 54, height: 54)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .onLongPressGesture(minimumDuration: 5) { demoMode.toggle() }
-                            .accessibilityLabel("Peel demo mode")
-                            .accessibilityHint("Press and hold for 5 seconds, or use the Toggle Demo Mode accessibility action")
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { demoMode.toggle() }
-                            .accessibilityAction(named: Text("Toggle Demo Mode")) { demoMode.toggle() }
-                            .accessibilityIdentifier("demoLogo")
+                            .accessibilityLabel("Peel")
+                            .accessibilityIdentifier("peelLogo")
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Peel")
                                 .font(.system(size: titleSize, weight: .bold, design: .rounded))
@@ -42,26 +36,6 @@ struct ContentView: View {
                     }
                     .padding(.top, 12)
 
-                    if demoMode.isEnabled {
-                        HStack {
-                            Label("DEMO MODE · Fictional data", systemImage: "eye")
-                                .font(.caption.weight(.semibold))
-                            Spacer()
-                            Button("Exit Demo") { demoMode.toggle() }
-                                .font(.caption.weight(.bold))
-                        }
-                        .foregroundStyle(orange)
-                        .padding(12)
-                        .background(orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
-                        Button { model.importSampleArchive() } label: {
-                            Label("Import Sample Archive", systemImage: "doc.zipper")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(OrangeButton())
-                        .disabled(model.operationState.isRunning)
-                        .accessibilityIdentifier("importSampleArchive")
-                    }
-
                     if !model.instagramLoginConfirmed {
                         Button { showingLogin = true } label: {
                             Label("Login to Instagram", systemImage: "person.crop.circle")
@@ -71,11 +45,11 @@ struct ContentView: View {
                     }
 
                     LazyVGrid(columns: dynamicTypeSize.isAccessibilitySize ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        Button { if model.requireLiveMode() { showingExportGuide = true } } label: {
+                        Button { showingExportGuide = true } label: {
                             instagramActionTile("Get your Lists", subtitle: "Open Instagram’s Export page", icon: "arrow.down.doc")
                         }
                         .disabled(!model.instagramLoginConfirmed)
-                        Button { if model.requireLiveMode() { importRequest = .archive } } label: {
+                        Button { importRequest = .archive } label: {
                             instagramActionTile("Import Lists", subtitle: "Exported ZIP File", icon: "doc.zipper")
                         }
                         .accessibilityIdentifier("importLists")

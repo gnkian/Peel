@@ -3,9 +3,12 @@ import SwiftUI
 struct UnfollowDetailView: View {
     @EnvironmentObject private var model: PeelModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showsDailyLimitAlert = false
     @State private var importRequest: DocumentImportKind?
     @State private var trimTarget: String?
     @State private var search = ""
+    @FocusState private var isSearchFocused: Bool
     @State private var filter = AccountListFilter.remaining
     @State private var sort = AccountListSort.original
     var visible: [String] {
@@ -19,19 +22,25 @@ struct UnfollowDetailView: View {
     var body: some View {
         ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if model.instagramLoginConfirmed && model.queue.mode == "comparison" {
+                    if model.canEvaluateLists && model.queue.mode == "comparison" {
                         unfollowReviewPanel
                     } else {
                         unavailableAccounts
                     }
                 }.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 20)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(bg.ignoresSafeArea())
             .foregroundStyle(.white)
             .navigationTitle("Unfollowers")
             .navigationBarTitleDisplayMode(.inline)
             .documentImporter(request: $importRequest, model: model)
-            .sheet(isPresented: Binding(get: { model.instagramUser != nil && model.browserMode == .unfollow }, set: { if !$0 { model.instagramUser = nil } })) {
+            .sheet(isPresented: Binding(get: { model.instagramUser != nil && model.browserMode == .unfollow }, set: { if !$0 { model.instagramUser = nil } }), onDismiss: {
+                if model.showsSafetyLimitWarning {
+                    model.showsSafetyLimitWarning = false
+                    showsDailyLimitAlert = true
+                }
+            }) {
                 BrowserSheet(model: model)
             }
             .alert("Start from here?", isPresented: Binding(get: { trimTarget != nil }, set: { if !$0 { trimTarget = nil } })) {
@@ -40,6 +49,25 @@ struct UnfollowDetailView: View {
             } message: { Text("This removes every account before @\(trimTarget ?? "") from your queue, including their review marks. You cannot undo it without a saved progress file.") }
         .operationFeedback(model: model, enabled: model.instagramUser == nil, chooseFile: { importRequest = .archive },
                            chooseRestore: { importRequest = .backup })
+        .alert("Safety Limits", isPresented: $model.showsSafetyIntroduction) {
+            Button("I Understand") { model.acknowledgeSafetyIntroduction() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Safety Limits cap daily profile reviews. Manage them in Menu → Safety Limits. Reviews do not confirm unfollows.")
+        }
+        .alert("Daily Limit Reached", isPresented: $showsDailyLimitAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Your session has ended. Raise your daily limit in Menu → Safety Limits, turn limits off, or come back tomorrow.")
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                model.safetyLimits.refreshDay()
+                do { try await Task.sleep(for: .seconds(60)) }
+                catch { return }
+            }
+        }
         .tint(orange)
     }
     private var unavailableAccounts: some View {
@@ -69,7 +97,10 @@ struct UnfollowDetailView: View {
     }
 
     private var unfollowReviewPanel: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let remainingCount = model.remaining
+        let canStartReview = model.canEditLists && model.canEvaluateLists &&
+            model.queue.mode == "comparison" && remainingCount > 0 && !model.safetyLimits.isBlocked
+        return VStack(alignment: .leading, spacing: 16) {
             AnyLayout(accessibilityLayout: dynamicTypeSize.isAccessibilitySize) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Unfollow")
@@ -80,7 +111,7 @@ struct UnfollowDetailView: View {
                 }
                 Spacer()
                 if !model.queue.users.isEmpty {
-                    Text("\(model.remaining) left")
+                    Text("\(remainingCount) left")
                         .font(.caption.monospacedDigit().weight(.medium))
                         .foregroundStyle(.secondary)
                 }
@@ -88,14 +119,14 @@ struct UnfollowDetailView: View {
             AnyLayout(accessibilityLayout: dynamicTypeSize.isAccessibilitySize) {
                 Text("\(model.queue.done.count) of \(model.queue.users.count) reviewed")
                 Spacer()
-                Text("\(model.remaining) remaining")
+                Text("\(remainingCount) remaining")
             }
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
             PeelProgressBar(fraction: model.queue.users.isEmpty ? 0 :
                 Double(model.queue.done.count) / Double(model.queue.users.count))
             .accessibilityLabel("Mass Unfollow progress")
-            Button { model.startBrowser(mode: .unfollow) } label: {
+            Button { model.requestMassUnfollow() } label: {
                 HStack {
                     Image(systemName: "person.crop.circle.badge.minus")
                     Text("Mass Unfollow")
@@ -105,15 +136,18 @@ struct UnfollowDetailView: View {
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 17)
                 .frame(minHeight: 48)
-                .foregroundStyle((!model.canEditLists || !model.instagramLoginConfirmed || model.queue.mode != "comparison" || model.remaining == 0) ? Color.white.opacity(0.42) : Color.black)
+                .foregroundStyle((!canStartReview) ? Color.white.opacity(0.42) : Color.black)
                 .background(
-                    (!model.canEditLists || !model.instagramLoginConfirmed || model.queue.mode != "comparison" || model.remaining == 0)
+                    (!canStartReview)
                     ? Color.gray.opacity(0.28) : orange,
                     in: RoundedRectangle(cornerRadius: 14)
                 )
             }
             .buttonStyle(.plain)
-            .disabled(!model.canEditLists || !model.instagramLoginConfirmed || model.queue.mode != "comparison" || model.remaining == 0)
+            .disabled(!canStartReview)
+            if model.safetyLimits.isBlocked {
+                Text("Daily limit reached. Resets tomorrow.").font(.caption).foregroundStyle(.secondary)
+            }
             if let user = model.queue.lastOpened {
                 Text("Last reviewed  @\(user)")
                     .font(.caption)
@@ -149,6 +183,22 @@ struct UnfollowDetailView: View {
                 TextField("Search usernames", text: $search)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isSearchFocused)
+                    .accessibilityIdentifier("usernameSearch")
+                if isSearchFocused || !search.isEmpty {
+                    Button {
+                        search = ""
+                        isSearchFocused = false
+                    } label: {
+                        Image(systemName: "xmark")
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.gray)
+                    .accessibilityLabel("Cancel search")
+                    .accessibilityHint("Clears the search and dismisses the keyboard")
+                    .accessibilityIdentifier("cancelUsernameSearch")
+                }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -164,7 +214,7 @@ struct UnfollowDetailView: View {
                         AccountReviewRow(
                             username: user, index: index + 1, numberColumnCount: numberColumnCount,
                             status: model.excluded.contains(user) ? "Excluded" : model.doneSet.contains(user) ? "Reviewed" : "Awaiting review",
-                            actionTitle: "Unfollow", enabled: model.instagramLoginConfirmed, allowsAvatarNetwork: true,
+                            actionTitle: "Unfollow", enabled: model.canEvaluateLists && !model.safetyLimits.isBlocked, allowsAvatarNetwork: true,
                             excluded: model.excluded.contains(user),
                             open: { model.openInBrowser(user) },
                             toggleExclusion: { model.toggleExclude(user) },

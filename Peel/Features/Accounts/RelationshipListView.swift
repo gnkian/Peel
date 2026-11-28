@@ -6,6 +6,7 @@ struct RelationshipListView: View {
     var initialSearch: String = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var search = ""
+    @FocusState private var isSearchFocused: Bool
     @State private var filter = AccountListFilter.remaining
     @State private var sort = AccountListSort.original
 
@@ -25,7 +26,7 @@ struct RelationshipListView: View {
         return Array(ordered.enumerated())
     }
     private var hasLists: Bool {
-        model.instagramLoginConfirmed && model.queue.mode == "comparison"
+        model.canEvaluateLists && model.queue.mode == "comparison"
     }
 
     @State private var importRequest: DocumentImportKind?
@@ -65,6 +66,7 @@ struct RelationshipListView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 20)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(bg.ignoresSafeArea())
             .foregroundStyle(.white)
             .navigationTitle(title)
@@ -114,18 +116,34 @@ struct RelationshipListView: View {
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 17)
                 .frame(minHeight: 48)
-                .foregroundStyle(!model.canEditLists || !model.instagramLoginConfirmed || users.isEmpty || model.remainingCount(mode) == 0 ? Color.white.opacity(0.42) : Color.black)
-                .background(!model.canEditLists || !model.instagramLoginConfirmed || users.isEmpty || model.remainingCount(mode) == 0 ? Color.gray.opacity(0.28) : orange,
+                .foregroundStyle(!model.canEditLists || !model.canEvaluateLists || users.isEmpty || model.remainingCount(mode) == 0 ? Color.white.opacity(0.42) : Color.black)
+                .background(!model.canEditLists || !model.canEvaluateLists || users.isEmpty || model.remainingCount(mode) == 0 ? Color.gray.opacity(0.28) : orange,
                             in: RoundedRectangle(cornerRadius: 14))
             }
             .buttonStyle(.plain)
-            .disabled(!model.canEditLists || !model.instagramLoginConfirmed || users.isEmpty || model.remainingCount(mode) == 0)
+            .disabled(!model.canEditLists || !model.canEvaluateLists || users.isEmpty || model.remainingCount(mode) == 0)
             Rectangle().fill(.white.opacity(0.10)).frame(height: 1)
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Search usernames", text: $search)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isSearchFocused)
+                    .accessibilityIdentifier("usernameSearch")
+                if isSearchFocused || !search.isEmpty {
+                    Button {
+                        search = ""
+                        isSearchFocused = false
+                    } label: {
+                        Image(systemName: "xmark")
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.gray)
+                    .accessibilityLabel("Cancel search")
+                    .accessibilityHint("Clears the search and dismisses the keyboard")
+                    .accessibilityIdentifier("cancelUsernameSearch")
+                }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
@@ -166,7 +184,7 @@ struct RelationshipListView: View {
     private func accountRow(index: Int, user: String, numberColumnCount: Int) -> some View {
         AccountReviewRow(
             username: user, index: index + 1, numberColumnCount: numberColumnCount, actionTitle: "Open",
-            enabled: model.instagramLoginConfirmed, allowsAvatarNetwork: true, excluded: model.excluded.contains(user),
+            enabled: model.canEvaluateLists, allowsAvatarNetwork: true, excluded: model.excluded.contains(user),
             open: { model.startBrowser(mode: mode, at: user) },
             toggleExclusion: { model.toggleExclude(user) }
         )

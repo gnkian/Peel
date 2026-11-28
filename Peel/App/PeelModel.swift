@@ -1,22 +1,25 @@
 import SwiftUI
 
 @MainActor final class PeelModel: ObservableObject {
-    @Published var demoRestrictionRequested = false
-    @Published private(set) var hasImportedSample = false
-    let isDemo: Bool
+    @Published private(set) var sampleAccounts: Set<String> = []
+    var canEvaluateLists: Bool { instagramLoginConfirmed || !sampleAccounts.isEmpty }
+    let safetyLimits: SafetyLimitsStore
+    @Published var showsSafetyLimitWarning = false
+    @Published var showsSafetyIntroduction = false
     @Published var queue = QueueState() { didSet { persist() } }
     @Published var followingNames: [String] = []
     @Published var followerNames: [String] = []
     @Published var message = ""
     @Published private(set) var isRestoring = true
     @Published var instagramLoginConfirmed: Bool {
-        didSet { if !isDemo { defaults.set(instagramLoginConfirmed, forKey: "peel-instagram-login-confirmed") } }
+        didSet { defaults.set(instagramLoginConfirmed, forKey: "peel-instagram-login-confirmed") }
     }
     @Published var instagramUser: String?
     @Published var excluded: Set<String> = [] { didSet { persistPreferences() } }
     @Published var nonMutualReviewed: Set<String> = [] { didSet { persistPreferences() } }
     @Published var mutualReviewed: Set<String> = [] { didSet { persistPreferences() } }
     @Published var browserMode: ReviewMode = .unfollow
+    private var isRevisitingBrowserHistory = false
     @Published var browserUsers: [String] = []
     @Published var browserHistory: [String] = []
     @Published var browserIndex = 0
@@ -40,46 +43,28 @@ import SwiftUI
     @Published private(set) var operationState: OperationState = .idle
     private var retryOperation: FileOperation?
 
-    init(demo: Bool = false, defaults: UserDefaults = .standard,
+    init(defaults: UserDefaults = .standard,
          progressStore: (any ProgressStore)? = nil,
          importer: any ImportServicing = ImportService(),
          session: (any InstagramSessionServicing)? = nil,
          temporaryExports: TemporaryExportStore? = nil,
          writeExport: @escaping (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }) {
         self.defaults = defaults
+        safetyLimits = SafetyLimitsStore(defaults: defaults)
         self.progressStore = progressStore ?? DefaultsProgressStore(defaults: defaults)
         self.importer = importer
         self.session = session ?? InstagramSessionService()
         self.writeExport = writeExport
         self.temporaryExports = temporaryExports ?? .shared
-        isDemo = demo
         instagramLoginConfirmed = defaults.bool(forKey: "peel-instagram-login-confirmed")
-        if demo {
-            // Fictional usernames only. No real credentials, exports or user data.
-            let unfollow = (1...18).map { "peeldemo_unfollow\($0)" }
-            let followers = (1...12).map { "peeldemo_follower\($0)" }
-            let mutual = (1...10).map { "peeldemo_mutual\($0)" }
-            followingNames = unfollow + mutual
-            followerNames = followers + mutual
-            queue = QueueState(users: unfollow, following: followingNames.count,
-                               followers: followerNames.count, done: Array(unfollow.prefix(7)),
-                               mode: "comparison")
-            nonMutualReviewed = Set(followers.prefix(4))
-            mutualReviewed = Set(mutual.prefix(6))
-            excluded = Set(unfollow.suffix(2))
-            instagramLoginConfirmed = true
-            restoring = false
-            isRestoring = false
-            committed = snapshot
-            return
-        }
         reloadSavedData()
     }
 
     var snapshot: SavedSnapshot {
         SavedSnapshot(queue: queue, preferences: PeelPreferences(
             excluded: excluded.sorted(), nonMutualReviewed: nonMutualReviewed.sorted(),
-            mutualReviewed: mutualReviewed.sorted(), followers: followerNames, following: followingNames))
+            mutualReviewed: mutualReviewed.sorted(), followers: followerNames, following: followingNames,
+            sampleAccounts: sampleAccounts.isEmpty ? nil : sampleAccounts.sorted()))
     }
 
     private func apply(_ state: SavedSnapshot) {
@@ -89,6 +74,7 @@ import SwiftUI
         excluded = Set(state.preferences.excluded)
         nonMutualReviewed = Set(state.preferences.nonMutualReviewed)
         mutualReviewed = Set(state.preferences.mutualReviewed ?? [])
+        sampleAccounts = state.sampleAccounts
         followingNames = state.preferences.following
         followerNames = state.preferences.followers
         restoring = wasRestoring
@@ -128,10 +114,8 @@ import SwiftUI
     private func commit(_ state: SavedSnapshot, recovering: Bool = false) throws {
         guard !savingBlocked || recovering else { throw PeelError.corruptSavedData }
         try SavedStateValidator.validate(state)
-        if !isDemo {
-            do { try progressStore.save(state) }
-            catch { throw PeelError.persistence }
-        }
+        do { try progressStore.save(state) }
+        catch { throw PeelError.persistence }
         apply(state)
         committed = state
         savingBlocked = false
@@ -160,8 +144,8 @@ import SwiftUI
         if let date = failure?.error.retryAfter, date > Date() { return }
         failure = nil
         switch operation {
-        case .zip(let url):
-            if isDemo { importSampleArchive() } else { importZIP(url) }
+        case .zip(let url): importZIP(url)
+        case .sampleArchive: importSampleArchive()
         case .list(let urls, let kind): importList(urls, kind: kind)
         case .restore(let url): restore(url)
         case .startup: reloadSavedData()
@@ -189,7 +173,6 @@ import SwiftUI
                     if case .restore = operation { return true }
                     return false
                 }())
-                if self.isDemo, case .zip = operation { self.hasImportedSample = true }
                 self.operationState = .completed
                 self.operationID = nil
                 self.operationTask = nil
@@ -200,7 +183,7 @@ import SwiftUI
                 self.operationTask = nil
                 if error is CancellationError { self.operationState = .idle; return }
                 switch operation {
-                case .zip: self.message = String(localized: "ZIP import failed: \(error.localizedDescription)")
+                case .zip, .sampleArchive: self.message = String(localized: "ZIP import failed: \(error.localizedDescription)")
                 case .restore: self.message = String(localized: "Restore failed: \(error.localizedDescription)")
                 default: self.message = String(localized: "Import failed: \(error.localizedDescription)")
                 }
@@ -250,8 +233,34 @@ import SwiftUI
         let done = reviewed(browserMode)
         return browserUsers.filter { done.contains($0) }.count
     }
+    func requestMassUnfollow() {
+        guard canEditLists, !safetyLimits.isBlocked else { return }
+        guard safetyLimits.hasAcknowledgedIntroduction else {
+            showsSafetyIntroduction = true
+            return
+        }
+        startBrowser(mode: .unfollow)
+    }
+
+    func acknowledgeSafetyIntroduction() {
+        showsSafetyIntroduction = false
+        safetyLimits.acknowledgeIntroduction()
+        startBrowser(mode: .unfollow)
+    }
+
+    func endUnfollowSessionAtLimit() {
+        guard browserMode == .unfollow, safetyLimits.isBlocked else { return }
+        browserRequestID = UUID()
+        instagramUser = nil
+        browserHistory = []
+        browserIndex = 0
+        showsSafetyLimitWarning = true
+    }
+
     func startBrowser(mode: ReviewMode, at user: String? = nil) {
-        guard requireLiveMode(), canEditLists else { return }
+        guard canEditLists else { return }
+        safetyLimits.refreshDay()
+        guard mode != .unfollow || !safetyLimits.isBlocked else { return }
         browserMode = mode
         switch mode {
         case .unfollow: browserUsers = queue.users
@@ -264,31 +273,48 @@ import SwiftUI
         if let target { browserHistory = [target]; showBrowserUser(target) }
     }
     func showBrowserUser(_ user: String) {
+        guard browserMode != .unfollow || !safetyLimits.isBlocked else { return }
+        isRevisitingBrowserHistory = false
         browserRequestID = UUID()
         instagramUser = user
     }
 
     func profileDidLoad(_ user: String, requestID: UUID) {
-        guard requestID == browserRequestID, instagramUser == user, !isDemo else { return }
+        guard requestID == browserRequestID, instagramUser == user, canEditLists else { return }
+        if browserMode == .unfollow, safetyLimits.isBlocked {
+            endUnfollowSessionAtLimit()
+            return
+        }
+        // History can contain a profile whose first navigation was interrupted.
+        // Only an already successful review is exempt from history counting.
+        if browserMode == .unfollow, queue.users.contains(user),
+           !isRevisitingBrowserHistory || !doneSet.contains(user) {
+            _ = safetyLimits.recordReview(user)
+        }
         markReviewed(user, mode: browserMode)
+        endUnfollowSessionAtLimit()
     }
     func persistPreferences() { persist() }
     func toggleExclude(_ user: String) {
         guard canEditLists else { return }
         if excluded.contains(user) { excluded.remove(user) } else { excluded.insert(user) }
     }
-    func openInBrowser(_ user: String) { guard requireLiveMode() else { return }; startBrowser(mode: .unfollow, at: user) }
+    func openInBrowser(_ user: String) { startBrowser(mode: .unfollow, at: user) }
     func previousInBrowser() {
+        guard browserMode != .unfollow || !safetyLimits.isBlocked else { return }
         guard canEditLists else { return }
         guard browserIndex > 0, browserHistory.indices.contains(browserIndex - 1) else { return }
         browserIndex -= 1
         showBrowserUser(browserHistory[browserIndex])
+        isRevisitingBrowserHistory = true
     }
     @discardableResult func nextInBrowser() -> Bool {
+        guard browserMode != .unfollow || !safetyLimits.isBlocked else { return false }
         guard canEditLists else { return false }
         if browserIndex >= 0, browserIndex < browserHistory.count - 1 {
             browserIndex += 1
             showBrowserUser(browserHistory[browserIndex])
+            isRevisitingBrowserHistory = true
             return true
         }
         let done = reviewed(browserMode)
@@ -299,7 +325,7 @@ import SwiftUI
         return true
     }
     func persist() {
-        guard !restoring && !isDemo else { return }
+        guard !restoring else { return }
         if operationState.isRunning { cancelOperation() }
         let candidate = snapshot
         do { try commit(candidate) }
@@ -326,7 +352,7 @@ import SwiftUI
         queue = updated
     }
     @discardableResult func openNext() -> Bool {
-        guard canEditLists, !queue.users.isEmpty else { return false }
+        guard canEditLists, !safetyLimits.isBlocked, !queue.users.isEmpty else { return false }
         let done = doneSet
         let cursor = queue.users.indices.contains(queue.cursor) ? queue.cursor : 0
         for offset in 0..<queue.users.count {
@@ -348,9 +374,45 @@ import SwiftUI
         queue = updated
     }
     func signOut() async {
-        guard !isDemo else { return }
         await session.signOut()
         instagramLoginConfirmed = false
+    }
+
+    /// Called only after the destructive Debug confirmation.
+    func hardReset(clearCache: () async throws -> Void = {
+        try await InstagramAvatarStore.shared.clearCache()
+    }) async throws {
+        let wasRestoring = isRestoring
+        cancelOperation()
+        // Do fallible work before discarding preferences or acknowledgements.
+        do {
+            try await clearCache()
+            try temporaryExports.discardUnsharedExports()
+            try commit(.empty, recovering: true)
+        } catch {
+            // Cancellation invalidated the startup task's cleanup and result.
+            // A failed reset must resume reading the still-preserved workspace.
+            if wasRestoring { await reloadSavedData().value }
+            throw error
+        }
+        await signOut()
+        safetyLimits.reset()
+        for key in [DefaultsProgressStore.queueKey, DefaultsProgressStore.preferencesKey,
+                    DefaultsProgressStore.checkpointKey, "peel-instagram-login-confirmed"] {
+            defaults.removeObject(forKey: key)
+        }
+        restoring = false
+        isRestoring = false
+        browserUsers = []
+        browserHistory = []
+        browserIndex = 0
+        instagramUser = nil
+        showsSafetyIntroduction = false
+        showsSafetyLimitWarning = false
+        failure = nil
+        retryOperation = nil
+        operationState = .idle
+        message = ""
     }
 
     func resetLists() {
@@ -359,7 +421,6 @@ import SwiftUI
         isRestoring = false
         do {
             try commit(.empty, recovering: true)
-            hasImportedSample = false
             browserUsers = []
             browserHistory = []
             browserIndex = 0
@@ -371,20 +432,16 @@ import SwiftUI
 
     @discardableResult
     func importZIP(_ url: URL) -> Task<Void, Never> {
-        guard !isDemo else { return Task {} }
         return importArchive(url, current: snapshot)
     }
 
-    /// Restricted actions explain how to leave Demo Mode without starting network work.
-    func requireLiveMode() -> Bool {
-        guard isDemo else { return true }
-        demoRestrictionRequested = true
-        return false
+    var canSaveSampleLists: Bool {
+        canEditLists && !savingBlocked && pendingSave == nil
     }
 
-    /// An empty workspace is required, even after confirmation, so personal data is never replaced.
+    /// An empty workspace can receive sample lists without a replacement confirmation.
     var canReceiveSampleLists: Bool {
-        guard !isDemo, canEditLists, !savingBlocked, pendingSave == nil else { return false }
+        guard canSaveSampleLists else { return false }
         let state = snapshot
         return state.queue.users.isEmpty && state.queue.done.isEmpty && state.queue.mode == "none"
             && state.queue.lastOpened == nil && state.queue.cursor == 0
@@ -394,32 +451,22 @@ import SwiftUI
             && (state.preferences.mutualReviewed ?? []).isEmpty
     }
 
-    func retainSampleLists(from demo: PeelModel) throws {
-        guard canReceiveSampleLists, demo.isDemo, demo.hasImportedSample, demo.canEditLists,
-              demo.failure == nil else { throw PeelError.invalidBackup }
-        // Commit validates and saves before publishing; a failed write leaves both models intact.
-        try commit(demo.snapshot)
-        failure = nil
-        operationState = .completed
-        instagramUser = nil
-        browserUsers = []
-        browserHistory = []
-        browserIndex = 0
-        // The demo login flag is intentionally not copied. Live login remains user-confirmed.
-    }
-
-    /// Only the isolated demo model can import the bundled fictional archive.
+    /// Parse and commit through the normal import pipeline before publishing any replacement.
     @discardableResult
-    func importSampleArchive() -> Task<Void, Never> {
-        guard isDemo else { return Task {} }
+    func importSampleArchive(replacingExisting: Bool = false) -> Task<Void, Never> {
+        guard canSaveSampleLists else { return Task {} }
+        guard canReceiveSampleLists || replacingExisting else {
+            report(PeelError.invalidBackup, operation: .sampleArchive)
+            return Task {}
+        }
         let url = Bundle.main.url(forResource: "Peel-Sample-Archive", withExtension: "zip")
             ?? Bundle.main.bundleURL.appendingPathComponent("Peel-Sample-Archive.zip")
-        return importArchive(url, current: .empty)
+        return importArchive(url, current: .empty, sample: true)
     }
 
-    private func importArchive(_ url: URL, current: SavedSnapshot) -> Task<Void, Never> {
+    private func importArchive(_ url: URL, current: SavedSnapshot, sample: Bool = false) -> Task<Void, Never> {
         let importer = importer
-        return perform(.zip(url)) {
+        return perform(sample ? .sampleArchive : .zip(url)) {
             let result = try await importer.importZIP(url)
             let oldDone = Set(current.queue.done)
             let followers = Set(result.followers)
@@ -429,13 +476,14 @@ import SwiftUI
                 mode: "comparison"), preferences: PeelPreferences(
                 excluded: current.preferences.excluded, nonMutualReviewed: current.preferences.nonMutualReviewed,
                 mutualReviewed: current.preferences.mutualReviewed,
-                followers: result.followers, following: result.following))
+                followers: result.followers, following: result.following,
+                sampleAccounts: sample ? UsernameRules.unique(result.following + result.followers) :
+                    current.sampleAccounts.intersection(Set(result.following + result.followers)).sorted()))
         }
     }
 
     @discardableResult
     func importList(_ urls: [URL], kind: ListKind) -> Task<Void, Never> {
-        guard !isDemo else { return Task {} }
         let current = snapshot
         let importer = importer
         return perform(.list(urls, kind)) {
@@ -449,7 +497,6 @@ import SwiftUI
 
     @discardableResult
     func restore(_ url: URL) -> Task<Void, Never> {
-        guard !isDemo else { return Task {} }
         let current = snapshot
         let importer = importer
         return perform(.restore(url)) { try await importer.restore(url, current: current) }
@@ -481,7 +528,8 @@ import SwiftUI
         }
         let file = ProgressFile(exportedAt: ISO8601DateFormatter().string(from: Date()), state: queue,
             excluded: excluded.sorted(), nonMutualReviewed: nonMutualReviewed.sorted(),
-            mutualReviewed: mutualReviewed.sorted(), importedFollowing: followingNames, importedFollowers: followerNames)
+            mutualReviewed: mutualReviewed.sorted(), importedFollowing: followingNames, importedFollowers: followerNames,
+            sampleAccounts: sampleAccounts.isEmpty ? nil : sampleAccounts.sorted())
         do {
             return try temporaryExports.create(JSONEncoder().encode(file), write: writeExport)
         } catch {

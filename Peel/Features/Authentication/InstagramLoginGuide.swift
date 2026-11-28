@@ -18,7 +18,7 @@ struct InstagramLoginGuide: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(OrangeButton())
-                    .disabled(loginState.phase != .loaded || model.isDemo)
+                    .disabled(loginState.phase != .loaded)
                     .alert("Login complete?", isPresented: $confirmLogin) {
                         Button("Cancel", role: .cancel) { }
                         Button("Continue") {

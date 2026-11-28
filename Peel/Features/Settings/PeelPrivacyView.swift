@@ -9,6 +9,10 @@ struct PeelPrivacyView: View {
                     text: "Peel saves imported usernames, exclusions, and review progress in its local app storage. iOS may include local app data in device backups."
                 )
                 PrivacySection(
+                    title: "Safety Limits",
+                    text: "Peel stores your Safety Limits setting, selected daily threshold, and up to 100 distinct usernames reviewed in Unfollowers for the current local day. These are profile reviews, not verified unfollows. This history is kept on this device, is not included in Peel’s JSON backups, and is not cleared by Reset Lists."
+                )
+                PrivacySection(
                     title: "Instagram website sessions",
                     text: "Sign-in takes place in a WebKit browser. Website cookies and session data may persist after the browser closes. Login Complete is your confirmation; Peel cannot verify Instagram authentication."
                 )
