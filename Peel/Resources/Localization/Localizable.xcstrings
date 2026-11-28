@@ -239,6 +239,9 @@
     "Could Not Check for Updates" : {
 
     },
+    "Could Not Complete Reset" : {
+
+    },
     "Could Not Keep Sample Lists" : {
 
     },
@@ -255,6 +258,9 @@
 
     },
     "Daily review limit" : {
+
+    },
+    "Debug" : {
 
     },
     "Deletes all saved lists, progress, login, cached photos and settings, including your normal workspace. Exits Demo Mode and restores first-launch prompts. Save a backup first." : {
@@ -379,6 +385,12 @@
 
     },
     "GitHub" : {
+
+    },
+    "Hard Reset" : {
+
+    },
+    "Hard Reset Peel?" : {
 
     },
     "How Peel works" : {
@@ -675,6 +687,12 @@
     "Reset Lists clears imported lists, exclusions, and review progress while keeping the website session. Log Out requests removal of matching Instagram and Meta website data in Peel; imported lists and progress remain saved." : {
 
     },
+    "Resetting Peel…" : {
+
+    },
+    "Resetting…" : {
+
+    },
     "Respect Instagram restrictions" : {
 
     },
@@ -898,9 +916,6 @@
     "Your personal lists and review progress will remain unchanged. Import the sample archive in Demo Mode to keep its lists when exiting." : {
 
     },
-    "Your personal lists and review progress will remain unchanged. To keep sample lists, first exit Demo Mode, save a backup and reset your lists, then import the sample again in Demo Mode." : {
-
-    },
     "Your review" : {
 
     },
@@ -919,11 +934,18 @@
     "ZIP import failed: %@" : {
 
     },
+    "Debug locked": {},
+    "Debug unlocked": {},
     "Deletes saved lists, progress, login, cached photos and settings and restores first-launch prompts. Export a backup from Menu → Backup before continuing.": {},
     "Load Demo Accounts": {},
     "Sample accounts cannot open Instagram profiles. Import your own lists to use live review.": {},
+    "Tap five times to reveal Debug": {},
     "This replaces your imported lists, exclusions and review progress with sample accounts. Export a backup from Menu → Backup before continuing. Your Instagram login and Safety Limits settings remain unchanged.": {},
-    "Load Sample Lists": {}
+    "Debug mode activated": {},
+    "Exit Debug Mode": {},
+    "I Have Backed Up": {},
+    "Load Sample Lists": {},
+    "Loading sample lists replaces your current lists and exclusions and resets your review progress. Have you backed up your progress? Export a backup from Menu → Backup before continuing. Your Instagram login, Safety Limits settings and daily usage remain unchanged.": {}
   },
   "version" : "1.3"
 }

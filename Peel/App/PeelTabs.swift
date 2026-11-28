@@ -26,6 +26,7 @@ private enum PeelTab: Int, CaseIterable, Identifiable {
 }
 
 struct PeelTabs: View {
+    var onHardReset: () -> Void = {}
     @StateObject private var model = PeelTabs.makeModel()
 
     /// UI failure tests use a disposable domain; Release builds always use live storage.
@@ -44,9 +45,7 @@ struct PeelTabs: View {
         return PeelModel()
     }
 
-    @StateObject private var demoModel = PeelModel(demo: true)
-    @StateObject private var demoMode = PeelDemoMode()
-    @State private var sampleTransferFailed = false
+    @State private var isHardResetting = false
     @State private var importRequest: DocumentImportKind?
     @State private var selection: PeelTab = .review
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -67,9 +66,16 @@ struct PeelTabs: View {
                 phoneNavigation
             }
         }
-        .environmentObject(demoMode.isEnabled ? demoModel : model)
-        .environmentObject(demoMode)
-        .id(demoMode.isEnabled ? "demo" : "live")
+        .disabled(isHardResetting)
+        .overlay {
+            if isHardResetting {
+                ZStack {
+                    bg.opacity(0.85).ignoresSafeArea()
+                    ProgressView("Resetting Peel…").tint(orange)
+                }
+            }
+        }
+        .environmentObject(model)
         .documentImporter(request: $importRequest, model: model)
         .operationFeedback(model: model, startupOnly: true, chooseRestore: { importRequest = .backup })
         .tint(orange)
@@ -82,7 +88,15 @@ struct PeelTabs: View {
         case .unfollowers: NavigationStack { UnfollowDetailView() }
         case .followers: NavigationStack { RelationshipListView(mode: .followers) }
         case .mutual: NavigationStack { RelationshipListView(mode: .mutual) }
-        case .menu: PeelMenuView()
+        case .menu:
+            PeelMenuView(onHardReset: {
+                guard !isHardResetting else { return }
+                isHardResetting = true
+                defer { isHardResetting = false }
+                try await model.hardReset()
+                selection = .review
+                onHardReset()
+            })
         }
     }
 

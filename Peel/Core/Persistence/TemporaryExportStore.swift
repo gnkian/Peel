@@ -59,6 +59,13 @@ final class TemporaryExportStore {
         try retryCleanup()
     }
 
+    func discardUnsharedExports() throws {
+        for url in entries.keys where entries[url]?.wasShared == false {
+            entries[url]?.finished = true
+        }
+        try retryCleanup()
+    }
+
     func retryCleanup() throws {
         let finished = entries.keys.filter {
             entries[$0]?.finished == true && entries[$0]?.consumers.isEmpty == true

@@ -378,6 +378,43 @@ import SwiftUI
         instagramLoginConfirmed = false
     }
 
+    /// Called only after the destructive Debug confirmation.
+    func hardReset(clearCache: () async throws -> Void = {
+        try await InstagramAvatarStore.shared.clearCache()
+    }) async throws {
+        let wasRestoring = isRestoring
+        cancelOperation()
+        // Do fallible work before discarding preferences or acknowledgements.
+        do {
+            try await clearCache()
+            try temporaryExports.discardUnsharedExports()
+            try commit(.empty, recovering: true)
+        } catch {
+            // Cancellation invalidated the startup task's cleanup and result.
+            // A failed reset must resume reading the still-preserved workspace.
+            if wasRestoring { await reloadSavedData().value }
+            throw error
+        }
+        await signOut()
+        safetyLimits.reset()
+        for key in [DefaultsProgressStore.queueKey, DefaultsProgressStore.preferencesKey,
+                    DefaultsProgressStore.checkpointKey, "peel-instagram-login-confirmed"] {
+            defaults.removeObject(forKey: key)
+        }
+        restoring = false
+        isRestoring = false
+        browserUsers = []
+        browserHistory = []
+        browserIndex = 0
+        instagramUser = nil
+        showsSafetyIntroduction = false
+        showsSafetyLimitWarning = false
+        failure = nil
+        retryOperation = nil
+        operationState = .idle
+        message = ""
+    }
+
     func resetLists() {
         cancelOperation()
         restoring = false
