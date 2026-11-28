@@ -6,6 +6,7 @@ struct RelationshipListView: View {
     var initialSearch: String = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var search = ""
+    @FocusState private var isSearchFocused: Bool
     @State private var filter = AccountListFilter.remaining
     @State private var sort = AccountListSort.original
 
@@ -65,6 +66,7 @@ struct RelationshipListView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 20)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(bg.ignoresSafeArea())
             .foregroundStyle(.white)
             .navigationTitle(title)
@@ -126,6 +128,22 @@ struct RelationshipListView: View {
                 TextField("Search usernames", text: $search)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isSearchFocused)
+                    .accessibilityIdentifier("usernameSearch")
+                if isSearchFocused || !search.isEmpty {
+                    Button {
+                        search = ""
+                        isSearchFocused = false
+                    } label: {
+                        Image(systemName: "xmark")
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.gray)
+                    .accessibilityLabel("Cancel search")
+                    .accessibilityHint("Clears the search and dismisses the keyboard")
+                    .accessibilityIdentifier("cancelUsernameSearch")
+                }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)

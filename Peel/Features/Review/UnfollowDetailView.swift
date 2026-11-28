@@ -8,6 +8,7 @@ struct UnfollowDetailView: View {
     @State private var importRequest: DocumentImportKind?
     @State private var trimTarget: String?
     @State private var search = ""
+    @FocusState private var isSearchFocused: Bool
     @State private var filter = AccountListFilter.remaining
     @State private var sort = AccountListSort.original
     var visible: [String] {
@@ -28,6 +29,7 @@ struct UnfollowDetailView: View {
                     }
                 }.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 20)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(bg.ignoresSafeArea())
             .foregroundStyle(.white)
             .navigationTitle("Unfollowers")
@@ -181,6 +183,22 @@ struct UnfollowDetailView: View {
                 TextField("Search usernames", text: $search)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isSearchFocused)
+                    .accessibilityIdentifier("usernameSearch")
+                if isSearchFocused || !search.isEmpty {
+                    Button {
+                        search = ""
+                        isSearchFocused = false
+                    } label: {
+                        Image(systemName: "xmark")
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.gray)
+                    .accessibilityLabel("Cancel search")
+                    .accessibilityHint("Clears the search and dismisses the keyboard")
+                    .accessibilityIdentifier("cancelUsernameSearch")
+                }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)

@@ -188,6 +188,9 @@
     "Cancel" : {
 
     },
+    "Cancel search" : {
+
+    },
     "Check for Updates" : {
 
     },
@@ -210,6 +213,9 @@
 
     },
     "Clears Instagram and related Meta website sessions in Peel. Imported lists and review progress remain saved." : {
+
+    },
+    "Clears the search and dismisses the keyboard" : {
 
     },
     "Close" : {
