@@ -1,12 +1,13 @@
 import SwiftUI
 
 @main struct PeelApp: App {
-    @Environment(\.openURL) private var openURL
     @State private var updateChecker = ReleaseUpdateChecker()
 
     var body: some Scene {
         WindowGroup {
-            PeelTabs()
+            PeelTabs(onHardReset: {
+                updateChecker.resetPresentation()
+            })
                 .environment(updateChecker)
                 .preferredColorScheme(.dark)
                 .task {
@@ -16,13 +17,10 @@ import SwiftUI
                     #endif
                     await updateChecker.checkAtStartup()
                 }
-                .alert("Update Available", isPresented: $updateChecker.showsUpdate,
-                       presenting: updateChecker.availableUpdate) { update in
-                    Button("View Release") { openURL(update.url) }
-                    Button("Not Now", role: .cancel) { }
-                } message: { update in
-                    Text("Peel \(update.version) is available. Open GitHub to view the release. Updates are installed manually.",
-                         comment: "The variable is the newer Peel release version number.")
+                .sheet(isPresented: $updateChecker.showsUpdate) {
+                    if let update = updateChecker.availableUpdate {
+                        PeelUpdateSheet(update: update)
+                    }
                 }
         }
     }

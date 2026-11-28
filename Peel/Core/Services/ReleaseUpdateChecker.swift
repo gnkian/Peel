@@ -7,6 +7,10 @@ final class ReleaseUpdateChecker {
     struct Update: Equatable, Sendable {
         let version: String
         let url: URL
+        var changelog = "Release notes are available on GitHub."
+        var isPreview = false
+
+        var downloadURL: URL? { isPreview ? nil : url }
     }
 
     enum Result: Equatable, Sendable {
@@ -19,6 +23,7 @@ final class ReleaseUpdateChecker {
         let tag_name: String
         let draft: Bool
         let prerelease: Bool
+        let body: String?
     }
 
     private let currentVersion: String
@@ -56,6 +61,24 @@ final class ReleaseUpdateChecker {
         }
     }
 
+    func present(_ update: Update) {
+        availableUpdate = update
+        showsUpdate = true
+    }
+
+    /// A value-only preview cannot mutate a checker, make a request, or offer a download.
+    static var preview: Update {
+        Update(version: "Preview", url: URL(fileURLWithPath: "/"),
+               changelog: "• Improved search controls\n• Updated Safety Limits\n• Bug fixes and performance improvements",
+               isPreview: true)
+    }
+
+    func resetPresentation() {
+        showsUpdate = false
+        availableUpdate = nil
+        hasChecked = false
+    }
+
     /// Manual checks can run again, but never overlap an existing request.
     func checkManually() async -> Result? {
         guard !isChecking else { return nil }
@@ -75,8 +98,11 @@ final class ReleaseUpdateChecker {
                   let latest = ReleaseVersion(release.tag_name),
                   let releases = URL(string: "https://github.com/gnkian/Peel/releases/tag/") else { return .unavailable }
             guard latest > installed else { return .current(installed: installed.description, latest: latest.description) }
+            let notes = release.body?.trimmingCharacters(in: .whitespacesAndNewlines)
             return .available(Update(version: latest.description,
-                                     url: releases.appendingPathComponent(release.tag_name)))
+                                     url: releases.appendingPathComponent(release.tag_name),
+                                     changelog: notes.flatMap { $0.isEmpty ? nil : $0 }
+                                        ?? "Release notes are available on GitHub."))
         } catch is CancellationError {
             return nil
         } catch {

@@ -65,6 +65,7 @@
 		FB98914630B337740043FF14 /* UsernameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98914530B337740043FF14 /* UsernameRules.swift */; };
 		FB98914A30B337750043FF14 /* ZIPArchiveReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98914930B337750043FF14 /* ZIPArchiveReader.swift */; };
 		FB98914C30B33F5A0043FF14 /* TemporaryExportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98914B30B33F5A0043FF14 /* TemporaryExportStore.swift */; };
+		FBEDED4A30B9BF5A001C2D2A /* PeelUpdateSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBEDED4930B9BF5A001C2D2A /* PeelUpdateSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -147,6 +148,7 @@
 		FB98914530B337740043FF14 /* UsernameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsernameRules.swift; sourceTree = "<group>"; };
 		FB98914930B337750043FF14 /* ZIPArchiveReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZIPArchiveReader.swift; sourceTree = "<group>"; };
 		FB98914B30B33F5A0043FF14 /* TemporaryExportStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryExportStore.swift; sourceTree = "<group>"; };
+		FBEDED4930B9BF5A001C2D2A /* PeelUpdateSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelUpdateSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -369,6 +371,7 @@
 				FB98912F30B2596A0043FF14 /* PeelPrivacyView.swift */,
 				FB1F619830B8D565002D9815 /* PeelSafetyLimitsView.swift */,
 				FB7F8E3430B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift */,
+				FBEDED4930B9BF5A001C2D2A /* PeelUpdateSheet.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -562,6 +565,7 @@
 				FB98913030B2596A0043FF14 /* PeelPrivacyView.swift in Sources */,
 				FB98909A30B239370043FF14 /* UsernameParser.swift in Sources */,
 				A00000000000000000000004 /* PeelApp.swift in Sources */,
+				FBEDED4A30B9BF5A001C2D2A /* PeelUpdateSheet.swift in Sources */,
 				FB9890BE30B2393E0043FF14 /* PeelTabs.swift in Sources */,
 				FB9890DF30B23EB10043FF14 /* OperationFeedback.swift in Sources */,
 				FB98909430B239360043FF14 /* ListKind.swift in Sources */,

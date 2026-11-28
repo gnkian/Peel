@@ -224,6 +224,9 @@
     "Close" : {
 
     },
+    "Close update" : {
+
+    },
     "Comparison complete: everyone you follow follows you back." : {
 
     },
@@ -284,6 +287,12 @@
     "Demo Mode on" : {
 
     },
+    "Demo update" : {
+
+    },
+    "Demo Update" : {
+
+    },
     "Do not attempt to bypass restrictions using VPNs, proxies, alternative devices or other applications." : {
 
     },
@@ -300,6 +309,9 @@
 
     },
     "Done" : {
+
+    },
+    "Download" : {
 
     },
     "Downloaded profile thumbnails are saved in the app’s private cache to reduce repeat downloads and remain available without a connection. They are excluded from backups and are not included in exported Peel backups. iOS may remove cached photos. Use Menu → Reset Data → Clear Cache to remove them and rebuild the photo library as you browse." : {
@@ -342,6 +354,9 @@
 
     },
     "Exported ZIP File" : {
+
+    },
+    "Fake Update" : {
 
     },
     "Filter" : {
@@ -576,6 +591,9 @@
     "Open Instagram’s Export page" : {
 
     },
+    "Opens GitHub. Install the update using your sideloading app." : {
+
+    },
     "Operation completed." : {
 
     },
@@ -591,8 +609,11 @@
     "Peel" : {
 
     },
-    "Peel %@ is available. Open GitHub to view the release. Updates are installed manually." : {
-      "comment" : "The variable is the newer Peel release version number."
+    "Peel %@" : {
+
+    },
+    "Peel %@ is available." : {
+
     },
     "Peel cannot monitor actions performed directly through Instagram or other applications. Consider your overall Instagram activity before continuing a review session." : {
 
@@ -610,6 +631,9 @@
 
     },
     "Peel stores your Safety Limits setting, selected daily threshold, and up to 100 distinct usernames reviewed in Unfollowers for the current local day. These are profile reviews, not verified unfollows. This history is kept on this device, is not included in Peel’s JSON backups, and is not cleared by Reset Lists." : {
+
+    },
+    "Peel Update" : {
 
     },
     "People who follow you, but you don't follow back" : {
@@ -631,6 +655,9 @@
 
     },
     "Please try again. Your imported lists, exclusions, and review progress have not changed." : {
+
+    },
+    "Preview only, no download." : {
 
     },
     "Previous Account" : {
@@ -832,6 +859,9 @@
     "This Instagram format is not supported. Request a new Followers and following export in JSON or HTML." : {
 
     },
+    "This is a preview. Nothing will be downloaded." : {
+
+    },
     "This removes every account before @%@ from your queue, including their review marks. You cannot undo it without a saved progress file." : {
 
     },
@@ -871,6 +901,9 @@
     "Update Available" : {
 
     },
+    "Update Preview" : {
+
+    },
     "Use conservative safety limits if your account has been inactive for an extended period." : {
 
     },
@@ -883,6 +916,9 @@
     "Version" : {
 
     },
+    "What’s New" : {
+
+    },
     "Working…" : {
 
     },
@@ -890,6 +926,9 @@
 
     },
     "You appear to be offline. Check your connection and retry." : {
+
+    },
+    "You have the latest version." : {
 
     },
     "You sign in on Instagram’s website. WebKit may retain cookies and website session data. Peel does not collect your password and cannot verify login status." : {
@@ -938,6 +977,7 @@
     "Debug unlocked": {},
     "Deletes saved lists, progress, login, cached photos and settings and restores first-launch prompts. Export a backup from Menu → Backup before continuing.": {},
     "Load Demo Accounts": {},
+    "Preview Available Update": {},
     "Sample accounts cannot open Instagram profiles. Import your own lists to use live review.": {},
     "Tap five times to reveal Debug": {},
     "This replaces your imported lists, exclusions and review progress with sample accounts. Export a backup from Menu → Backup before continuing. Your Instagram login and Safety Limits settings remain unchanged.": {},
@@ -945,7 +985,8 @@
     "Exit Debug Mode": {},
     "I Have Backed Up": {},
     "Load Sample Lists": {},
-    "Loading sample lists replaces your current lists and exclusions and resets your review progress. Have you backed up your progress? Export a backup from Menu → Backup before continuing. Your Instagram login, Safety Limits settings and daily usage remain unchanged.": {}
+    "Loading sample lists replaces your current lists and exclusions and resets your review progress. Have you backed up your progress? Export a backup from Menu → Backup before continuing. Your Instagram login, Safety Limits settings and daily usage remain unchanged.": {},
+    "Preview Fake Update": {}
   },
   "version" : "1.3"
 }

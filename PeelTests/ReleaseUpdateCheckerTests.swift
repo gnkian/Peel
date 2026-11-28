@@ -12,6 +12,42 @@ struct ReleaseUpdateCheckerTests {
         ])
     }
 
+    @Test func releaseNotesAreIncludedAndMissingNotesHaveAFallback() async throws {
+        let payload = try JSONSerialization.data(withJSONObject: [
+            "tag_name": "v9.0.0", "draft": false, "prerelease": false,
+            "body": "## Improvements\n- Faster search\n- Safety fixes"
+        ])
+        let checker = ReleaseUpdateChecker(currentVersion: "1.0.0", client: MockHTTPClient([.data(payload)]))
+        guard case .available(let update) = await checker.checkManually() else {
+            Issue.record("Expected an update")
+            return
+        }
+        #expect(update.changelog.contains("Faster search"))
+        let missing = ReleaseUpdateChecker(currentVersion: "1.0.0",
+            client: MockHTTPClient([.data(try release("v9.0.0"))]))
+        guard case .available(let withoutNotes) = await missing.checkManually() else {
+            Issue.record("Expected an update without release notes")
+            return
+        }
+        #expect(!withoutNotes.changelog.isEmpty)
+    }
+
+    @Test func previewCannotDownloadRequestOrMutateTheActualChecker() async throws {
+        let client = MockHTTPClient([.data(try release("v9.0.0"))])
+        let checker = ReleaseUpdateChecker(currentVersion: "1.0.0", client: client)
+        await checker.checkAtStartup()
+        let actual = checker.availableUpdate
+        let presentation = checker.showsUpdate
+        let preview = ReleaseUpdateChecker.preview
+        #expect(preview.isPreview)
+        #expect(preview.downloadURL == nil)
+        #expect(checker.availableUpdate == actual)
+        #expect(checker.showsUpdate == presentation)
+        #expect(!checker.isChecking)
+        await checker.checkAtStartup()
+        #expect(await client.requests == 1)
+    }
+
     @Test func newerReleasePromptsAndOnlyRequestsMetadataOnce() async throws {
         let client = MockHTTPClient([.data(try release("v1.0.3"))])
         let checker = ReleaseUpdateChecker(currentVersion: "1.0.2", client: client)

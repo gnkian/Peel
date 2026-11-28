@@ -2,7 +2,6 @@ import SwiftUI
 
 struct PeelMenuView: View {
     @Environment(ReleaseUpdateChecker.self) private var updateChecker
-    @Environment(\.openURL) private var openURL
     var onHardReset: () async throws -> Void = {}
     @State private var showHardReset = false
     @State private var isResetting = false
@@ -60,7 +59,14 @@ struct PeelMenuView: View {
                         Label("By Ian Gnk", systemImage: "heart.fill")
                     }
                     Button {
-                        Task { updateResult = await updateChecker.checkManually() }
+                        Task {
+                            let result = await updateChecker.checkManually()
+                            if case .available(let update) = result {
+                                updateChecker.present(update)
+                            } else {
+                                updateResult = result
+                            }
+                        }
                     } label: {
                         Label(updateChecker.isChecking ? LocalizedStringResource("Checking for Updates…") : LocalizedStringResource("Check for Updates"),
                               systemImage: "arrow.triangle.2.circlepath")
@@ -108,19 +114,13 @@ struct PeelMenuView: View {
                 get: { updateResult != nil },
                 set: { if !$0 { updateResult = nil } }
             ), presenting: updateResult) { result in
-                if case .available(let update) = result {
-                    Button("View Release") { openURL(update.url) }
-                    Button("Not Now", role: .cancel) { }
-                } else {
-                    Button("OK", role: .cancel) { }
-                }
+                Button("OK", role: .cancel) { }
             } message: { result in
                 switch result {
                 case .available(let update):
-                    Text("Peel \(update.version) is available. Open GitHub to view the release. Updates are installed manually.")
-                case .current(let installed, let latest):
-                    Text("Installed version: \(installed). Latest release: \(latest).",
-                         comment: "The first variable is the installed app version; the second is the latest published release version.")
+                    Text("Peel \(update.version) is available.")
+                case .current:
+                    Text("You have the latest version.")
                 case .unavailable:
                     Text("Please try again later.")
                 }
