@@ -34,6 +34,10 @@ struct PeelMenuView: View {
                     NavigationLink { PeelPrivacyView() } label: {
                         Label("Privacy & Storage", systemImage: "lock.shield")
                     }
+                    NavigationLink { PeelSafetyLimitsView(limits: model.safetyLimits) } label: {
+                        Label("Safety Limits", systemImage: "shield.lefthalf.filled")
+                    }
+                    .accessibilityIdentifier("safetyLimitsMenu")
                     NavigationLink { PeelLicenseView() } label: {
                         Label("License", systemImage: "doc.text")
                     }

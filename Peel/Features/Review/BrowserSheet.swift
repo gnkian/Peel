@@ -88,5 +88,8 @@ struct BrowserSheet: View {
             }
         }
         .onChange(of: model.browserRequestID) { _, token in browserState.reviewToken = token }
+        .onChange(of: model.safetyLimits.isBlocked) { _, blocked in
+            if blocked { model.endUnfollowSessionAtLimit() }
+        }
     }
 }

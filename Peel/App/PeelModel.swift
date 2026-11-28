@@ -4,6 +4,9 @@ import SwiftUI
     @Published var demoRestrictionRequested = false
     @Published private(set) var hasImportedSample = false
     let isDemo: Bool
+    let safetyLimits: SafetyLimitsStore
+    @Published var showsSafetyLimitWarning = false
+    @Published var showsSafetyIntroduction = false
     @Published var queue = QueueState() { didSet { persist() } }
     @Published var followingNames: [String] = []
     @Published var followerNames: [String] = []
@@ -17,6 +20,7 @@ import SwiftUI
     @Published var nonMutualReviewed: Set<String> = [] { didSet { persistPreferences() } }
     @Published var mutualReviewed: Set<String> = [] { didSet { persistPreferences() } }
     @Published var browserMode: ReviewMode = .unfollow
+    private var isRevisitingBrowserHistory = false
     @Published var browserUsers: [String] = []
     @Published var browserHistory: [String] = []
     @Published var browserIndex = 0
@@ -47,6 +51,7 @@ import SwiftUI
          temporaryExports: TemporaryExportStore? = nil,
          writeExport: @escaping (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }) {
         self.defaults = defaults
+        safetyLimits = SafetyLimitsStore(defaults: defaults)
         self.progressStore = progressStore ?? DefaultsProgressStore(defaults: defaults)
         self.importer = importer
         self.session = session ?? InstagramSessionService()
@@ -250,8 +255,34 @@ import SwiftUI
         let done = reviewed(browserMode)
         return browserUsers.filter { done.contains($0) }.count
     }
+    func requestMassUnfollow() {
+        guard canEditLists, !safetyLimits.isBlocked else { return }
+        guard safetyLimits.hasAcknowledgedIntroduction else {
+            showsSafetyIntroduction = true
+            return
+        }
+        startBrowser(mode: .unfollow)
+    }
+
+    func acknowledgeSafetyIntroduction() {
+        showsSafetyIntroduction = false
+        safetyLimits.acknowledgeIntroduction()
+        startBrowser(mode: .unfollow)
+    }
+
+    func endUnfollowSessionAtLimit() {
+        guard browserMode == .unfollow, safetyLimits.isBlocked else { return }
+        browserRequestID = UUID()
+        instagramUser = nil
+        browserHistory = []
+        browserIndex = 0
+        showsSafetyLimitWarning = true
+    }
+
     func startBrowser(mode: ReviewMode, at user: String? = nil) {
-        guard requireLiveMode(), canEditLists else { return }
+        guard canEditLists else { return }
+        safetyLimits.refreshDay()
+        guard mode != .unfollow || !safetyLimits.isBlocked else { return }
         browserMode = mode
         switch mode {
         case .unfollow: browserUsers = queue.users
@@ -264,13 +295,26 @@ import SwiftUI
         if let target { browserHistory = [target]; showBrowserUser(target) }
     }
     func showBrowserUser(_ user: String) {
+        guard browserMode != .unfollow || !safetyLimits.isBlocked else { return }
+        isRevisitingBrowserHistory = false
         browserRequestID = UUID()
         instagramUser = user
     }
 
     func profileDidLoad(_ user: String, requestID: UUID) {
-        guard requestID == browserRequestID, instagramUser == user, !isDemo else { return }
+        guard requestID == browserRequestID, instagramUser == user, canEditLists else { return }
+        if browserMode == .unfollow, safetyLimits.isBlocked {
+            endUnfollowSessionAtLimit()
+            return
+        }
+        // History can contain a profile whose first navigation was interrupted.
+        // Only an already successful review is exempt from history counting.
+        if browserMode == .unfollow, queue.users.contains(user),
+           !isRevisitingBrowserHistory || !doneSet.contains(user) {
+            _ = safetyLimits.recordReview(user)
+        }
         markReviewed(user, mode: browserMode)
+        endUnfollowSessionAtLimit()
     }
     func persistPreferences() { persist() }
     func toggleExclude(_ user: String) {
@@ -279,16 +323,20 @@ import SwiftUI
     }
     func openInBrowser(_ user: String) { guard requireLiveMode() else { return }; startBrowser(mode: .unfollow, at: user) }
     func previousInBrowser() {
+        guard browserMode != .unfollow || !safetyLimits.isBlocked else { return }
         guard canEditLists else { return }
         guard browserIndex > 0, browserHistory.indices.contains(browserIndex - 1) else { return }
         browserIndex -= 1
         showBrowserUser(browserHistory[browserIndex])
+        isRevisitingBrowserHistory = true
     }
     @discardableResult func nextInBrowser() -> Bool {
+        guard browserMode != .unfollow || !safetyLimits.isBlocked else { return false }
         guard canEditLists else { return false }
         if browserIndex >= 0, browserIndex < browserHistory.count - 1 {
             browserIndex += 1
             showBrowserUser(browserHistory[browserIndex])
+            isRevisitingBrowserHistory = true
             return true
         }
         let done = reviewed(browserMode)
@@ -326,7 +374,7 @@ import SwiftUI
         queue = updated
     }
     @discardableResult func openNext() -> Bool {
-        guard canEditLists, !queue.users.isEmpty else { return false }
+        guard canEditLists, !safetyLimits.isBlocked, !queue.users.isEmpty else { return false }
         let done = doneSet
         let cursor = queue.users.indices.contains(queue.cursor) ? queue.cursor : 0
         for offset in 0..<queue.users.count {

@@ -200,6 +200,18 @@
     "Could Not Update Photo Cache" : {
 
     },
+    "Counts unique profile reviews, not confirmed unfollows. Resets at midnight." : {
+
+    },
+    "Daily Limit Reached" : {
+
+    },
+    "Daily limit reached. Resets tomorrow." : {
+
+    },
+    "Daily review limit" : {
+
+    },
     "Deletes imported lists, exclusions, and review progress. Your Instagram login stays connected." : {
 
     },
@@ -213,6 +225,12 @@
 
     },
     "Downloaded profile thumbnails are saved in the app’s private cache to reduce repeat downloads and remain available without a connection. They are excluded from backups and are not included in exported Peel backups. iOS may remove cached photos. Use Menu → Reset Data → Clear Cache to remove them and rebuild the photo library as you browse." : {
+
+    },
+    "Established Accounts" : {
+
+    },
+    "Established Accounts, 100 profiles per day" : {
 
     },
     "Exclude Account" : {
@@ -353,6 +371,9 @@
     "JSON backups contain imported usernames, exclusions, and review progress. Sharing sends the file to the destination you choose. Keep backups private. Reset Lists does not delete copies you have already shared." : {
 
     },
+    "Keep Safety Limits On" : {
+
+    },
     "Keep Sample Lists" : {
 
     },
@@ -405,6 +426,15 @@
 
     },
     "Mutual" : {
+
+    },
+    "New Accounts" : {
+
+    },
+    "New Accounts, 25 profiles per day" : {
+
+    },
+    "New: under 12 months. Established: 12 months or older. Peel presets, no limit guarantees account safety." : {
 
     },
     "Next Account" : {
@@ -473,6 +503,9 @@
     "Peel saves imported usernames, exclusions, and review progress in its local app storage. iOS may include local app data in device backups." : {
 
     },
+    "Peel stores your Safety Limits setting, selected daily threshold, and up to 100 distinct usernames reviewed in Unfollowers for the current local day. These are profile reviews, not verified unfollows. This history is kept on this device, is not included in Peel’s JSON backups, and is not cleared by Reset Lists." : {
+
+    },
     "People who follow you, but you don't follow back" : {
 
     },
@@ -503,10 +536,16 @@
     "Profile photo cache" : {
 
     },
+    "Profiles reviewed today" : {
+
+    },
     "Progress" : {
 
     },
     "Progress could not be saved. Your last saved state has been kept. Retry before continuing." : {
+
+    },
+    "Recommended Configuration" : {
 
     },
     "Release checks" : {
@@ -569,6 +608,15 @@
           }
         }
       }
+    },
+    "Safety Limits are off" : {
+
+    },
+    "Safety Limits are on" : {
+
+    },
+    "Safety Limits cap daily profile reviews. Manage them in Menu → Safety Limits. Reviews do not confirm unfollows." : {
+
     },
     "Save Progress" : {
 
@@ -648,6 +696,9 @@
     "This removes every account before @%@ from your queue, including their review marks. You cannot undo it without a saved progress file." : {
 
     },
+    "This removes Peel’s daily block. Frequent activity may lead to Instagram restrictions or suspension." : {
+
+    },
     "This ZIP is damaged, incomplete, encrypted, or uses unsupported compression. Download a new JSON or HTML export." : {
 
     },
@@ -658,6 +709,12 @@
 
     },
     "Trim Queue" : {
+
+    },
+    "Turn Off Safety Limits" : {
+
+    },
+    "Turn Off Safety Limits?" : {
 
     },
     "Unable to read selected file." : {
@@ -724,6 +781,9 @@
 
     },
     "Your saved data and Demo Mode lists remain unchanged. Please try again after checking your available storage." : {
+
+    },
+    "Your session has ended. Raise your daily limit in Menu → Safety Limits, turn limits off, or come back tomorrow." : {
 
     },
     "Z–A" : {
