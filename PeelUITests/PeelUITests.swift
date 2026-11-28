@@ -57,7 +57,7 @@ final class PeelUITests: XCTestCase {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         defer { XCUIDevice.shared.orientation = .portrait }
-        XCTAssertTrue(app.buttons["demoLogo"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
         for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
             let progress = app.otherElements["reviewProgress"]
@@ -81,126 +81,130 @@ final class PeelUITests: XCTestCase {
         }
     }
 
-    func testDemoGestureAndPopulatedLists() {
+    func testVersionFiveTapsAndPopulatedLists() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
         app.launch()
-        let logo = app.buttons["demoLogo"]
-        XCTAssertTrue(logo.waitForExistence(timeout: 15))
-        logo.press(forDuration: 1)
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
+        app.images["peelLogo"].press(forDuration: 1)
+        loadDemoAccounts(app)
         XCTAssertFalse(app.buttons["Exit Demo"].exists)
-        logo.press(forDuration: 5.2)
-        XCTAssertTrue(app.buttons["Exit Demo"].waitForExistence(timeout: 5))
-        let destination = app.tabBars.buttons["Unfollowers"].exists
-            ? app.tabBars.buttons["Unfollowers"] : app.buttons["Unfollowers"].firstMatch
-        destination.tap()
+        selectTab("Unfollowers", in: app)
         XCTAssertTrue(app.navigationBars["Unfollowers"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Mass Unfollow"].exists)
-        let openAccount = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Unfollow @peeldemo_")).firstMatch
+        let openAccount = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Unfollow @")).firstMatch
         XCTAssertTrue(openAccount.exists)
         XCTAssertGreaterThanOrEqual(openAccount.frame.height, 44 - 0.001)
-        XCTAssertLessThanOrEqual(openAccount.frame.height, 48, "The default-size action label must fit on one line.")
-        capture("Fictional populated accounts", app: app)
-        // Inspect only; never open Instagram or perform account actions.
+        XCTAssertLessThanOrEqual(openAccount.frame.height, 48)
+        capture("Imported sample accounts in the normal workspace", app: app)
     }
+
 
     func testSampleArchiveReviewAndImportedRelationships() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
         app.launch()
-        func select(_ title: String) {
-            let tab = app.tabBars.buttons[title]
-            let destination = tab.exists ? tab : app.buttons[title].firstMatch
-            XCTAssertTrue(destination.waitForExistence(timeout: 15))
-            destination.tap()
-        }
-        select("Menu")
-        XCTAssertFalse(app.buttons["importSampleArchive"].exists)
-        select("Review")
-        let logo = app.buttons["demoLogo"]
-        XCTAssertTrue(logo.waitForExistence(timeout: 5))
-        logo.press(forDuration: 5.2)
-        XCTAssertTrue(app.buttons["Exit Demo"].waitForExistence(timeout: 5))
-        select("Menu")
-        XCTAssertFalse(app.buttons["importSampleArchive"].exists)
-        select("Review")
-        let sample = app.buttons["importSampleArchive"]
-        XCTAssertTrue(sample.waitForExistence(timeout: 5))
-        sample.tap()
-        select("Mutual")
-        XCTAssertTrue(app.staticTexts["0 of 15 reviewed"].waitForExistence(timeout: 10))
-        capture("Sample relationships", app: app)
-        let search = app.textFields["Search usernames"]
+        loadDemoAccounts(app)
+        selectTab("Mutual", in: app)
+        XCTAssertTrue(app.staticTexts["0 of 20 reviewed"].waitForExistence(timeout: 10))
+        let search = app.textFields["usernameSearch"]
         search.tap()
-        search.typeText("apple")
-        XCTAssertTrue(app.staticTexts["@apple"].waitForExistence(timeout: 5))
-        select("Review")
-        app.buttons["Exit Demo"].tap()
-        app.alerts["Exit Demo Mode?"].buttons["Exit Without Sample Lists"].tap()
-        select("Menu")
-        XCTAssertFalse(app.buttons["importSampleArchive"].exists)
-        select("Mutual")
-        XCTAssertTrue(app.staticTexts["Your accounts will appear here after comparing lists."].exists)
+        search.typeText("corsair")
+        XCTAssertTrue(app.staticTexts["@corsair"].waitForExistence(timeout: 5))
+        app.buttons["cancelUsernameSearch"].tap()
+        selectTab("Review", in: app)
+        XCTAssertTrue(app.buttons["Login to Instagram"].exists)
+        XCTAssertFalse(app.buttons["importLists"].isEnabled)
+        XCTAssertFalse(app.buttons["Exit Demo"].exists)
+        capture("Sample relationships without confirmed login", app: app)
     }
 
-    func testSampleRetentionAndRestrictedActionAlerts() {
+
+    func testSampleListsPersistWithoutASeparateRetentionFlow() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
         app.launch()
-        func select(_ title: String) {
-            let tab = app.tabBars.buttons[title]
-            (tab.exists ? tab : app.buttons[title].firstMatch).tap()
-        }
-        XCTAssertTrue(app.buttons["demoLogo"].waitForExistence(timeout: 15))
-        app.buttons["demoLogo"].press(forDuration: 5.2)
-        app.buttons["importLists"].tap()
-        let restricted = app.alerts["Demo Mode"]
-        XCTAssertTrue(restricted.waitForExistence(timeout: 5))
-        XCTAssertTrue(restricted.staticTexts["To use this functionality, please exit Demo Mode first."].exists)
-        restricted.buttons["Cancel"].tap()
-        XCTAssertTrue(app.buttons["Exit Demo"].exists)
-        select("Menu")
-        app.buttons["Restore Progress"].tap()
-        XCTAssertTrue(restricted.waitForExistence(timeout: 5))
-        restricted.buttons["Cancel"].tap()
-        select("Review")
-        app.buttons["importSampleArchive"].tap()
-        select("Mutual")
-        XCTAssertTrue(app.staticTexts["0 of 15 reviewed"].waitForExistence(timeout: 10))
-        app.buttons["Start Review"].tap()
-        XCTAssertTrue(restricted.waitForExistence(timeout: 5))
-        restricted.buttons["Exit Demo Mode"].tap()
-        let exit = app.alerts["Exit Demo Mode?"]
-        XCTAssertTrue(exit.waitForExistence(timeout: 5))
-        exit.buttons["Cancel"].tap()
-        select("Review")
-        XCTAssertTrue(app.buttons["Exit Demo"].exists)
-        app.buttons["Exit Demo"].tap()
-        XCTAssertTrue(exit.waitForExistence(timeout: 5))
-        exit.buttons["Keep Sample Lists"].tap()
-        XCTAssertTrue(app.buttons["Login to Instagram"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Exit Demo"].exists)
-        XCTAssertTrue(app.staticTexts["20"].firstMatch.waitForExistence(timeout: 5))
-        select("Mutual")
-        XCTAssertTrue(app.staticTexts["Your accounts will appear here after comparing lists."].exists)
+        loadDemoAccounts(app)
+        XCTAssertTrue(app.buttons["Login to Instagram"].exists)
+        XCTAssertTrue(app.staticTexts["60"].firstMatch.exists)
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["demoLogo"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["20"].firstMatch.waitForExistence(timeout: 5))
-        app.buttons["demoLogo"].press(forDuration: 5.2)
-        app.buttons["importSampleArchive"].tap()
-        select("Mutual")
-        XCTAssertTrue(app.staticTexts["0 of 15 reviewed"].waitForExistence(timeout: 10))
-        select("Review")
-        app.buttons["Exit Demo"].tap()
-        XCTAssertTrue(exit.waitForExistence(timeout: 5))
-        XCTAssertFalse(exit.buttons["Keep Sample Lists"].exists)
-        exit.buttons["Exit Without Sample Lists"].tap()
-        XCTAssertTrue(app.staticTexts["20"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["60"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Login to Instagram"].exists)
+        selectTab("Menu", in: app)
+        XCTAssertFalse(app.buttons["debugMenu"].exists)
     }
+
+
+    func testSampleReplacementConfirmationAndRestrictedProfileActions() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
+        app.launch()
+        loadDemoAccounts(app)
+        selectTab("Mutual", in: app)
+        let actions = app.buttons["Actions for @corsair"]
+        reveal(actions, in: app)
+        actions.tap()
+        app.buttons["Exclude Account"].tap()
+        XCTAssertFalse(app.staticTexts["@corsair"].exists)
+        selectTab("Menu", in: app)
+        reveal(app.buttons["loadDemoAccounts"], in: app)
+        app.buttons["loadDemoAccounts"].tap()
+        let replacement = app.alerts["Replace Saved Lists?"]
+        XCTAssertTrue(replacement.waitForExistence(timeout: 5))
+        XCTAssertTrue(replacement.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Export a backup")).firstMatch.exists)
+        replacement.buttons["Cancel"].tap()
+        selectTab("Mutual", in: app)
+        XCTAssertFalse(app.staticTexts["@corsair"].exists)
+        selectTab("Menu", in: app)
+        app.buttons["loadDemoAccounts"].tap()
+        XCTAssertTrue(replacement.waitForExistence(timeout: 5))
+        replacement.buttons["I Have Backed Up"].tap()
+        selectTab("Mutual", in: app)
+        XCTAssertTrue(app.staticTexts["@corsair"].waitForExistence(timeout: 10))
+        selectTab("Review", in: app)
+        XCTAssertTrue(app.buttons["Login to Instagram"].exists)
+    }
+
+
+    func testDebugUpdatePreviewAndHardReset() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
+        app.launch()
+        loadDemoAccounts(app)
+        selectTab("Menu", in: app)
+        reveal(app.buttons["loadDemoAccounts"], in: app)
+        app.buttons["fakeUpdate"].tap()
+        XCTAssertTrue(app.buttons["downloadUpdate"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["updateChangelog"].exists)
+        app.buttons["downloadUpdate"].tap()
+        let preview = app.alerts["Demo Update"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 5))
+        preview.buttons["OK"].tap()
+        app.buttons["Close update"].tap()
+        app.buttons["hardReset"].tap()
+        let reset = app.alerts["Hard Reset Peel?"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 5))
+        reset.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["fakeUpdate"].exists)
+        app.buttons["hardReset"].tap()
+        reset.buttons["Hard Reset"].tap()
+        XCTAssertTrue(app.buttons["Login to Instagram"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["60"].exists)
+        selectTab("Menu", in: app)
+        XCTAssertFalse(app.buttons["debugMenu"].exists)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Login to Instagram"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["60"].exists)
+    }
+
 
     func testDocumentPickerCancellationAndRepeat() {
         continueAfterFailure = false
@@ -224,6 +228,7 @@ final class PeelUITests: XCTestCase {
 
         let menu = app.tabBars.buttons["Menu"].exists ? app.tabBars.buttons["Menu"] : app.buttons["Menu"].firstMatch
         menu.tap()
+        app.buttons["backupMenu"].tap()
         let restore = app.buttons["Restore Progress"]
         for _ in 0..<2 {
             XCTAssertTrue(restore.waitForExistence(timeout: 5))
@@ -262,6 +267,10 @@ final class PeelUITests: XCTestCase {
         let menu = app.tabBars.buttons["Menu"].exists ? app.tabBars.buttons["Menu"] : app.buttons["Menu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15))
         menu.tap()
+        XCTAssertFalse(app.buttons["Save Progress"].exists)
+        XCTAssertFalse(app.buttons["Restore Progress"].exists)
+        app.buttons["backupMenu"].tap()
+        XCTAssertTrue(app.navigationBars["Backup"].waitForExistence(timeout: 5))
 
         for _ in 0..<2 {
             let save = app.buttons["Save Progress"]
@@ -284,15 +293,28 @@ final class PeelUITests: XCTestCase {
                 XCTAssertFalse(popover.frame.contains(outside), "Cancellation must tap outside the actual popover.")
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
                     .withOffset(CGVector(dx: outside.x - app.frame.minX, dy: outside.y - app.frame.minY)).tap()
-                let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: popover)
+                let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    !app.popovers.firstMatch.exists
+                }, object: app)
                 XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
             } else {
                 XCTAssertTrue(close.exists)
                 close.tap()
-                let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: close)
+                let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    !app.buttons["Close"].exists
+                }, object: app)
                 XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
             }
+            // Keep the original disappearance requirements above, querying afresh
+            // after dismissal, and also verify restored interaction and reopening.
+            let resumed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in save.isHittable }, object: app)
+            XCTAssertEqual(XCTWaiter.wait(for: [resumed], timeout: 5), .completed)
             XCTAssertTrue(save.isHittable, "Cancellation must restore the Menu for the next export.")
+            save.tap()
+            XCTAssertTrue(export.waitForExistence(timeout: 5), "Cancellation must allow another export.")
+            XCTAssertTrue(export.isHittable)
+            app.buttons["Done"].tap()
+            XCTAssertTrue(save.waitForExistence(timeout: 5))
         }
         capture("Repeated fictional backup cancellation", app: app)
     }
@@ -311,8 +333,8 @@ final class PeelUITests: XCTestCase {
         app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
         if let contentSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", contentSize] }
         app.launch()
-        XCTAssertTrue(app.buttons["demoLogo"].waitForExistence(timeout: 15))
-        app.buttons["demoLogo"].press(forDuration: 5.2)
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
+        loadDemoAccounts(app)
         func select(_ title: String) {
             let tab = app.tabBars.buttons[title]
             (tab.exists ? tab : app.buttons[title].firstMatch).tap()
@@ -325,9 +347,9 @@ final class PeelUITests: XCTestCase {
             XCTAssertTrue(element.exists && element.isHittable)
         }
         var previousUsernameX: CGFloat?
-        for (title, user) in [("Unfollowers", "peeldemo_unfollow8"),
-                              ("Followers", "peeldemo_follower5"),
-                              ("Mutual", "peeldemo_mutual7")] {
+        for (title, user) in [("Unfollowers", "adobe"),
+                              ("Followers", "fujifilmx_us"),
+                              ("Mutual", "corsair")] {
             select(title)
             let actions = app.buttons["Actions for @" + user]
             reveal(actions)
@@ -356,10 +378,10 @@ final class PeelUITests: XCTestCase {
         }
         filter.tap()
         app.buttons["All"].tap()
-        let first = app.staticTexts["@peeldemo_unfollow1"]
+        let first = app.staticTexts["@apple"]
         reveal(first)
         let firstX = first.frame.minX
-        let tenth = app.staticTexts["@peeldemo_unfollow10"]
+        let tenth = app.staticTexts["@figma"]
         reveal(tenth)
         XCTAssertEqual(tenth.frame.minX, firstX, accuracy: 0.5)
         capture("Aligned one and two digit account numbers", app: app)
@@ -370,7 +392,7 @@ final class PeelUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
         app.launch()
-        XCTAssertTrue(app.buttons["demoLogo"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
         let menu = app.tabBars.buttons["Menu"].exists ? app.tabBars.buttons["Menu"] : app.buttons["Menu"].firstMatch
         menu.tap()
         XCTAssertFalse(app.buttons["Reset Lists"].exists)
@@ -412,7 +434,7 @@ final class PeelUITests: XCTestCase {
         app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
         app.launchArguments += ["-peel-instagram-login-confirmed", "YES"]
         app.launch()
-        XCTAssertTrue(app.buttons["demoLogo"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
         func verifyListMessage(_ expected: String, absent: String) {
             for title in ["Unfollowers", "Followers", "Mutual"] {
                 let tab = app.tabBars.buttons[title].exists ? app.tabBars.buttons[title] : app.buttons[title].firstMatch
@@ -476,6 +498,163 @@ final class PeelUITests: XCTestCase {
         app.buttons["Close"].tap()
         XCTAssertTrue(app.navigationBars["Reset Data"].waitForExistence(timeout: 5))
         XCTAssertEqual(session.label, "Login to Instagram")
+    }
+
+    func testSearchCancelAcrossTabs() throws {
+        try verifySearchAcrossTabs(checkDragging: false)
+    }
+
+    func testKeyboardDraggingAcrossTabs() throws {
+        try verifySearchAcrossTabs(checkDragging: true)
+    }
+
+    private func verifySearchAcrossTabs(checkDragging: Bool) throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
+        app.launch()
+        XCTAssertTrue(app.images["peelLogo"].waitForExistence(timeout: 15))
+        loadDemoAccounts(app)
+        let keyboardHidden = NSPredicate { _, _ in
+            let keyboard = app.keyboards.firstMatch
+            return !keyboard.exists || !keyboard.frame.intersects(app.frame)
+        }
+        for title in ["Unfollowers", "Followers", "Mutual"] {
+            let tab = app.tabBars.buttons[title]
+            (tab.exists ? tab : app.buttons[title].firstMatch).tap()
+            let field = app.textFields["usernameSearch"]
+            for _ in 0..<6 {
+                if field.exists && field.isHittable { break }
+                app.swipeUp()
+            }
+            XCTAssertTrue(field.waitForExistence(timeout: 5), title)
+            field.tap()
+            field.typeText(checkDragging ? "a" : "zzzz_peel_no_match")
+            let cancel = app.buttons["cancelUsernameSearch"]
+            XCTAssertTrue(cancel.exists, title)
+            if checkDragging {
+                let keyboardVisible = NSPredicate { _, _ in
+                    let keyboard = app.keyboards.firstMatch
+                    return keyboard.exists && keyboard.frame.intersects(app.frame)
+                }
+                let visible = XCTNSPredicateExpectation(predicate: keyboardVisible, object: app)
+                guard XCTWaiter.wait(for: [visible], timeout: 5) == .completed else {
+                    throw XCTSkip("Enable the simulator software keyboard to verify drag dismissal.")
+                }
+                let keyboardFrame = app.keyboards.firstMatch.frame
+                let origin = app.coordinate(withNormalizedOffset: .zero)
+                let start = origin.withOffset(CGVector(dx: app.frame.width / 2,
+                                                       dy: keyboardFrame.minY - app.frame.minY - 20))
+                let end = origin.withOffset(CGVector(dx: app.frame.width / 2,
+                                                     dy: max(140, keyboardFrame.minY - app.frame.minY - 220)))
+                start.press(forDuration: 0.1, thenDragTo: end)
+                expectation(for: keyboardHidden, evaluatedWith: app.keyboards.firstMatch)
+                waitForExpectations(timeout: 5)
+                XCTAssertEqual(field.value as? String, "a", title)
+            }
+            let navigationBar = app.navigationBars[title]
+            XCTAssertTrue(navigationBar.exists, title)
+            func cancelIsUnobstructed() -> Bool {
+                guard cancel.exists, cancel.isHittable else { return false }
+                let top = navigationBar.frame.maxY
+                let bottom = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : app.frame.maxY
+                let content = CGRect(x: app.frame.minX, y: top, width: app.frame.width,
+                                     height: max(0, bottom - top))
+                return content.contains(cancel.frame)
+            }
+            for _ in 0..<6 {
+                if cancelIsUnobstructed() { break }
+                if cancel.frame.minY < navigationBar.frame.maxY {
+                    app.scrollViews.firstMatch.swipeDown()
+                } else {
+                    app.scrollViews.firstMatch.swipeUp()
+                }
+            }
+            XCTAssertTrue(cancelIsUnobstructed(), "\(title): Cancel must be fully visible below navigation and above tabs")
+            cancel.tap()
+            let expectedCount = title == "Unfollowers" ? 60 : 20
+            let searchCleared = NSPredicate { _, _ in
+                guard field.exists, field.placeholderValue == "Search usernames" else { return false }
+                let raw = field.value
+                let emptyValue = raw == nil || (raw as? String).map {
+                    $0.isEmpty || $0 == "Search usernames"
+                } == true
+                return emptyValue && !cancel.exists && app.staticTexts["\(expectedCount) accounts shown"].exists
+            }
+            let cleared = XCTNSPredicateExpectation(predicate: searchCleared, object: app)
+            XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed,
+                           "\(title): fieldExists=\(field.exists), value=\(String(reflecting: field.value)), type=\(field.value.map { String(reflecting: type(of: $0)) } ?? "nil")")
+            expectation(for: keyboardHidden, evaluatedWith: app.keyboards.firstMatch)
+            waitForExpectations(timeout: 5)
+        }
+    }
+
+    private func selectTab(_ title: String, in app: XCUIApplication) {
+        let tab = app.tabBars.buttons[title]
+        (tab.exists ? tab : app.buttons[title].firstMatch).tap()
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<12 {
+            let bottom = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : app.frame.maxY
+            if element.exists && element.isHittable && element.frame.maxY <= bottom { return }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.exists && element.isHittable)
+    }
+
+    func testExitDebugPreservesImportedListsAndRequiresFiveTapsAgain() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["PEEL_UI_TEST_STORAGE_DOMAIN"] = "PeelUITests." + UUID().uuidString
+        app.launch()
+        loadDemoAccounts(app)
+        selectTab("Menu", in: app)
+        reveal(app.buttons["exitDebugMode"], in: app)
+        app.buttons["exitDebugMode"].tap()
+        let version = app.buttons["debugVersion"]
+        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        XCTAssertEqual(version.value as? String, "Debug locked")
+        XCTAssertFalse(app.buttons["debugMenu"].exists)
+        for _ in 0..<4 { version.tap() }
+        XCTAssertFalse(app.alerts["Debug mode activated"].exists)
+        version.tap()
+        XCTAssertTrue(app.alerts["Debug mode activated"].waitForExistence(timeout: 5))
+        app.alerts["Debug mode activated"].buttons["OK"].tap()
+        selectTab("Review", in: app)
+        XCTAssertTrue(app.staticTexts["60"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Login to Instagram"].exists)
+    }
+
+    private func loadDemoAccounts(_ app: XCUIApplication) {
+        selectTab("Menu", in: app)
+        let version = app.buttons["debugVersion"]
+        reveal(version, in: app)
+        for _ in 0..<4 { version.tap() }
+        XCTAssertEqual(version.value as? String, "Debug locked")
+        XCTAssertFalse(app.buttons["debugMenu"].exists)
+        version.tap()
+        let activation = app.alerts["Debug mode activated"]
+        XCTAssertTrue(activation.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["debugMenu"].exists)
+        activation.buttons["OK"].tap()
+        XCTAssertEqual(version.value as? String, "Debug unlocked")
+        let debug = app.buttons["debugMenu"]
+        reveal(debug, in: app)
+        let debugTop = debug.frame.minY
+        let versionBottom = version.frame.maxY
+        // Allow one representable rounding step, far smaller than a screen pixel.
+        let roundingTolerance = max(debugTop.ulp, versionBottom.ulp)
+        XCTAssertGreaterThanOrEqual(debugTop, versionBottom - roundingTolerance)
+        debug.tap()
+        app.buttons["loadDemoAccounts"].tap()
+        let replacement = app.alerts["Replace Saved Lists?"]
+        XCTAssertTrue(replacement.waitForExistence(timeout: 5))
+        XCTAssertTrue(replacement.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "resets your review progress")).firstMatch.exists)
+        replacement.buttons["I Have Backed Up"].tap()
+        selectTab("Review", in: app)
+        XCTAssertTrue(app.staticTexts["60"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Login to Instagram"].exists)
     }
 
     private func capture(_ name: String, app: XCUIApplication) {
