@@ -21,8 +21,10 @@ struct PeelMenuView: View {
         NavigationStack {
             Form {
                 Section("Your Data") {
-                    Button { showExportGuide = true } label: { Label("Save Progress", systemImage: "square.and.arrow.up") }
-                    Button { if model.requireLiveMode() { importRequest = .backup } } label: { Label("Restore Progress", systemImage: "square.and.arrow.down") }
+                    NavigationLink { backupView } label: {
+                        Label("Backup", systemImage: "externaldrive")
+                    }
+                    .accessibilityIdentifier("backupMenu")
                     NavigationLink { resetDataView } label: {
                         Label("Reset Data", systemImage: "arrow.counterclockwise")
                     }
@@ -42,13 +44,9 @@ struct PeelMenuView: View {
                         Label("License", systemImage: "doc.text")
                     }
                 }
-                Section("About") {
-                    Label("By Ian Gnk", systemImage: "heart.fill")
-                    Link(destination: URL(string: "https://github.com/gnkian/")!) {
-                        Label { Text("GitHub") } icon: { Image("GitHubIcon").resizable().scaledToFit().frame(width: 20, height: 20) }
-                    }
-                    Link(destination: URL(string: "https://www.linkedin.com/in/ioannisgnk")!) {
-                        Label { Text("LinkedIn") } icon: { Image("LinkedInIcon").resizable().scaledToFit().frame(width: 20, height: 20) }
+                Section("About Peel") {
+                    NavigationLink { authorView } label: {
+                        Label("By Ian Gnk", systemImage: "heart.fill")
                     }
                     if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                         LabeledContent {
@@ -138,14 +136,7 @@ struct PeelMenuView: View {
                 .presentationDetents([.medium, .large])
             }
             .documentImporter(request: $importRequest, model: model)
-            .background {
-                if let file = shareFile {
-                    ActivitySheet(items: [file], beginActivity: { model.beginExportSharing(file) }, onDismiss: {
-                        if shareFile == file { shareFile = nil }
-                    })
-                    .id(file)
-                }
-            }
+
 
         }
         .operationFeedback(model: model, enabled: !showExportGuide, chooseRestore: model.isDemo ? nil : { importRequest = .backup })
@@ -159,6 +150,56 @@ struct PeelMenuView: View {
             return installed == latest ? "You’re Up to Date" : "No Update Available"
         case .unavailable: return "Could Not Check for Updates"
         case nil: return "Check for Updates"
+        }
+    }
+
+    private var authorView: some View {
+        Form {
+            if let githubURL = URL(string: "https://github.com/gnkian/") {
+                Link(destination: githubURL) {
+                    Label {
+                        Text("GitHub")
+                    } icon: {
+                        Image("GitHubIcon").resizable().scaledToFit().frame(width: 20, height: 20)
+                    }
+                }
+            }
+            if let linkedInURL = URL(string: "https://www.linkedin.com/in/ioannisgnk") {
+                Link(destination: linkedInURL) {
+                    Label {
+                        Text("LinkedIn")
+                    } icon: {
+                        Image("LinkedInIcon").resizable().scaledToFit().frame(width: 20, height: 20)
+                    }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(bg.ignoresSafeArea())
+        .navigationTitle("By Ian Gnk")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var backupView: some View {
+        Form {
+            Button { showExportGuide = true } label: {
+                Label("Save Progress", systemImage: "square.and.arrow.up")
+            }
+            Button { importRequest = .backup } label: {
+                Label("Restore Progress", systemImage: "square.and.arrow.down")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(bg.ignoresSafeArea())
+        .navigationTitle("Backup")
+        .navigationBarTitleDisplayMode(.inline)
+        .background {
+            if let file = shareFile {
+                ActivitySheet(items: [file], beginActivity: { model.beginExportSharing(file) }, onDismiss: {
+                    if shareFile == file { shareFile = nil }
+                })
+                .id(file)
+            }
         }
     }
 
