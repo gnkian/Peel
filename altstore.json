@@ -13,7 +13,7 @@
       "bundleIdentifier": "org.iangnk.peel",
       "developerName": "Ian Gnk",
       "subtitle": "Your Instagram review space.",
-      "localizedDescription": "Compare followers and following from an Instagram export, review mutual and non-mutual connections, and keep review progress on your device.\n\nPeel supports search, sorting, exclusions, JSON backups and private profile-photo caching. Demo Mode includes a bundled sample archive with fictional relationships.\n\nFollow and unfollow decisions are performed manually on Instagram. Peel does not automate account actions. Instagram browsing and uncached profile photos require internet access.",
+      "localizedDescription": "Compare followers and following from an Instagram export, review mutual and non-mutual connections, and keep review progress on your device.\n\nPeel supports search, sorting, exclusions, JSON backups and private profile-photo caching. Safety Limits help pace daily profile reviews. The Debug menu imports bundled sample lists with fictional relationships into the normal workspace.\n\nFollow and unfollow decisions are performed manually on Instagram. Peel does not automate account actions. Instagram browsing and uncached profile photos require internet access.",
       "iconURL": "https://raw.githubusercontent.com/gnkian/Peel/main/Docs/assets/peel-logo.png",
       "tintColor": "#F97316",
       "category": "utilities",
@@ -45,7 +45,7 @@
             "height": 2936
           },
           {
-            "imageURL": "https://raw.githubusercontent.com/gnkian/Peel/main/Docs/assets/peel-data.png",
+            "imageURL": "https://raw.githubusercontent.com/gnkian/Peel/main/Docs/assets/safetylimits.png",
             "width": 1450,
             "height": 2936
           }
@@ -59,6 +59,15 @@
         ]
       },
       "versions": [
+        {
+          "version": "1.1.0",
+          "buildVersion": "4",
+          "date": "2026-11-28",
+          "localizedDescription": "### Changelog\n\n- **Safety Limits:** Saved daily usage, account-age presets and warnings when the review allowance is reached.\n- **Bug fixes:** Corrected history-navigation review counting and restored review availability when the configured limit exceeds current usage.\n- **Safety Guidelines:** Added offline guidance with official Instagram resource links.\n- **Navigation:** Refined the tab bar and reorganized Menu settings.\n- **Search:** Added cancellation and keyboard dismissal across Unfollowers, Followers and Mutual.\n- **Sample Lists:** Replaced isolated Demo Mode with sample imports into the normal workspace.\n- **Debug Menu:** Added five-tap activation, backup confirmation before sample replacement, Hard Reset and Exit Debug Mode.\n- **Updates:** Added a changelog sheet and an isolated Debug preview.\n- **Testing:** Expanded regression coverage and corrected UI test navigation and physical-device interactions.\n- **Documentation:** Updated the README, FAQ, testing documentation and screenshots.",
+          "downloadURL": "https://github.com/gnkian/Peel/releases/download/v1.1.0/Peel-1.1.0.ipa",
+          "size": 3948603,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.0.2",
           "buildVersion": "3",
