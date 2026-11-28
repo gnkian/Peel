@@ -26,7 +26,7 @@ struct RelationshipListView: View {
         return Array(ordered.enumerated())
     }
     private var hasLists: Bool {
-        model.instagramLoginConfirmed && model.queue.mode == "comparison"
+        model.canEvaluateLists && model.queue.mode == "comparison"
     }
 
     @State private var importRequest: DocumentImportKind?
@@ -116,12 +116,12 @@ struct RelationshipListView: View {
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 17)
                 .frame(minHeight: 48)
-                .foregroundStyle(!model.canEditLists || !model.instagramLoginConfirmed || users.isEmpty || model.remainingCount(mode) == 0 ? Color.white.opacity(0.42) : Color.black)
-                .background(!model.canEditLists || !model.instagramLoginConfirmed || users.isEmpty || model.remainingCount(mode) == 0 ? Color.gray.opacity(0.28) : orange,
+                .foregroundStyle(!model.canEditLists || !model.canEvaluateLists || users.isEmpty || model.remainingCount(mode) == 0 ? Color.white.opacity(0.42) : Color.black)
+                .background(!model.canEditLists || !model.canEvaluateLists || users.isEmpty || model.remainingCount(mode) == 0 ? Color.gray.opacity(0.28) : orange,
                             in: RoundedRectangle(cornerRadius: 14))
             }
             .buttonStyle(.plain)
-            .disabled(!model.canEditLists || !model.instagramLoginConfirmed || users.isEmpty || model.remainingCount(mode) == 0)
+            .disabled(!model.canEditLists || !model.canEvaluateLists || users.isEmpty || model.remainingCount(mode) == 0)
             Rectangle().fill(.white.opacity(0.10)).frame(height: 1)
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -184,7 +184,7 @@ struct RelationshipListView: View {
     private func accountRow(index: Int, user: String, numberColumnCount: Int) -> some View {
         AccountReviewRow(
             username: user, index: index + 1, numberColumnCount: numberColumnCount, actionTitle: "Open",
-            enabled: model.instagramLoginConfirmed, allowsAvatarNetwork: true, excluded: model.excluded.contains(user),
+            enabled: model.canEvaluateLists, allowsAvatarNetwork: true, excluded: model.excluded.contains(user),
             open: { model.startBrowser(mode: mode, at: user) },
             toggleExclusion: { model.toggleExclude(user) }
         )

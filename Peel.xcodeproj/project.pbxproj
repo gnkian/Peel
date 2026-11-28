@@ -16,8 +16,8 @@
 		FB66BB6430B72E8D007AF091 /* AvatarDiskCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB66BB6330B72E8D007AF091 /* AvatarDiskCache.swift */; };
 		FB66BB6830B744C3007AF091 /* ReleaseUpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB66BB6730B744C3007AF091 /* ReleaseUpdateChecker.swift */; };
 		FB7F8E3530B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7F8E3430B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift */; };
+		FB7F8E3730B8FC3300BF4C76 /* PeelDemoAccounts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7F8E3630B8FC3300BF4C76 /* PeelDemoAccounts.swift */; };
 		FB98908430B239330043FF14 /* PeelTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908330B239330043FF14 /* PeelTheme.swift */; };
-		FB98908630B239340043FF14 /* PeelDemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908530B239340043FF14 /* PeelDemoMode.swift */; };
 		FB98908830B239340043FF14 /* PeelProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908730B239340043FF14 /* PeelProgressBar.swift */; };
 		FB98908A30B239340043FF14 /* QueueState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908930B239340043FF14 /* QueueState.swift */; };
 		FB98908C30B239350043FF14 /* ProgressFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB98908B30B239350043FF14 /* ProgressFile.swift */; };
@@ -96,10 +96,10 @@
 		FB66BB6330B72E8D007AF091 /* AvatarDiskCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarDiskCache.swift; sourceTree = "<group>"; };
 		FB66BB6730B744C3007AF091 /* ReleaseUpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseUpdateChecker.swift; sourceTree = "<group>"; };
 		FB7F8E3430B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelSafetyGuidelinesView.swift; sourceTree = "<group>"; };
+		FB7F8E3630B8FC3300BF4C76 /* PeelDemoAccounts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelDemoAccounts.swift; sourceTree = "<group>"; };
 		FB98906330B237F70043FF14 /* PeelTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeelTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB98906E30B238960043FF14 /* PeelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB98908330B239330043FF14 /* PeelTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelTheme.swift; sourceTree = "<group>"; };
-		FB98908530B239340043FF14 /* PeelDemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelDemoMode.swift; sourceTree = "<group>"; };
 		FB98908730B239340043FF14 /* PeelProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeelProgressBar.swift; sourceTree = "<group>"; };
 		FB98908930B239340043FF14 /* QueueState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueState.swift; sourceTree = "<group>"; };
 		FB98908B30B239350043FF14 /* ProgressFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressFile.swift; sourceTree = "<group>"; };
@@ -268,7 +268,6 @@
 		FB98907930B239300043FF14 /* Demo */ = {
 			isa = PBXGroup;
 			children = (
-				FB98908530B239340043FF14 /* PeelDemoMode.swift */,
 			);
 			path = Demo;
 			sourceTree = "<group>";
@@ -287,6 +286,7 @@
 				FB98912730B253D30043FF14 /* AccountListOptions.swift */,
 				FB98914530B337740043FF14 /* UsernameRules.swift */,
 				FB1F619630B8D564002D9815 /* SafetyLimits.swift */,
+				FB7F8E3630B8FC3300BF4C76 /* PeelDemoAccounts.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -595,13 +595,13 @@
 				FB7F8E3530B8FC0300BF4C76 /* PeelSafetyGuidelinesView.swift in Sources */,
 				FB1F619930B8D565002D9815 /* PeelSafetyLimitsView.swift in Sources */,
 				FB9890D930B23D900043FF14 /* ImportService.swift in Sources */,
-				FB98908630B239340043FF14 /* PeelDemoMode.swift in Sources */,
 				FB9890B230B2393C0043FF14 /* RelationshipListView.swift in Sources */,
 				FB98914630B337740043FF14 /* UsernameRules.swift in Sources */,
 				FB9890E530B23F490043FF14 /* BrowserLoadState.swift in Sources */,
 				FB9890D530B23D900043FF14 /* SavedStateValidator.swift in Sources */,
 				FB9890B430B2393C0043FF14 /* PeelExclusionsView.swift in Sources */,
 				FB66BB6830B744C3007AF091 /* ReleaseUpdateChecker.swift in Sources */,
+				FB7F8E3730B8FC3300BF4C76 /* PeelDemoAccounts.swift in Sources */,
 				FB98908A30B239340043FF14 /* QueueState.swift in Sources */,
 				FB9890E130B23F480043FF14 /* InstagramEndpoints.swift in Sources */,
 				FB9890AE30B2393B0043FF14 /* ActivitySheet.swift in Sources */,

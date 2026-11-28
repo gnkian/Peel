@@ -22,7 +22,7 @@ struct UnfollowDetailView: View {
     var body: some View {
         ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if model.instagramLoginConfirmed && model.queue.mode == "comparison" {
+                    if model.canEvaluateLists && model.queue.mode == "comparison" {
                         unfollowReviewPanel
                     } else {
                         unavailableAccounts

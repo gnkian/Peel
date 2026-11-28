@@ -21,7 +21,11 @@ actor ControlledImporter: ImportServicing {
             preferences: PeelPreferences(excluded: [], nonMutualReviewed: [], mutualReviewed: [],
                                          followers: [], following: result.following))
     }
-    func finish(_ index: Int, following: [String]) {
-        continuations[index].resume(returning: ImportResult(following: following, followers: []))
+    func fail(_ index: Int, error: PeelError) {
+        continuations[index].resume(throwing: error)
+    }
+
+    func finish(_ index: Int, following: [String], followers: [String] = []) {
+        continuations[index].resume(returning: ImportResult(following: following, followers: followers))
     }
 }

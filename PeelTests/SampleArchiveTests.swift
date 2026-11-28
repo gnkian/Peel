@@ -4,6 +4,84 @@ import Testing
 
 @MainActor
 struct SampleArchiveTests {
+    @Test func replacingExistingListsRequiresConfirmationAndCanBeRepeated() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let model = try await fixture.restoredModel()
+        model.queue = QueueState(users: ["personal"], done: ["personal"])
+        model.excluded = ["personal"]
+        await model.importSampleArchive().value
+        #expect(model.failure?.error == .invalidBackup)
+        #expect(model.queue.users == ["personal"])
+        #expect(model.queue.done == ["personal"])
+        #expect(model.excluded == ["personal"])
+        await model.importSampleArchive(replacingExisting: true).value
+        #expect(model.failure == nil)
+        #expect(model.queue.users.count == 60)
+        #expect(model.excluded.isEmpty)
+        model.markReviewed("apple", mode: .unfollow)
+        await model.importSampleArchive(replacingExisting: true).value
+        let restored = try await fixture.restoredModel()
+        #expect(restored.queue.users.count == 60)
+        #expect(restored.queue.done.isEmpty)
+        #expect(!restored.instagramLoginConfirmed)
+    }
+
+    @Test func failedConfirmedReplacementPreservesExistingSavedData() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let store = MockProgressStore()
+        let model = PeelModel(defaults: fixture.defaults, progressStore: store)
+        await model.reloadSavedData().value
+        model.queue = QueueState(users: ["personal"], done: ["personal"])
+        let before = store.bytes.2
+        store.failWrites = true
+        await model.importSampleArchive(replacingExisting: true).value
+        #expect(model.failure?.error == .persistence)
+        #expect(model.queue.users == ["personal"])
+        #expect(model.queue.done == ["personal"])
+        #expect(model.sampleAccounts.isEmpty)
+        #expect(store.bytes.2 == before)
+        store.failWrites = false
+        await model.importSampleArchive(replacingExisting: true).value
+        #expect(model.failure == nil)
+        #expect(model.queue.users.count == 60)
+    }
+
+    @Test func emptyWorkspaceLoadsAndPersistsWithoutConfirmingLogin() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let model = try await fixture.restoredModel()
+        #expect(model.canReceiveSampleLists)
+        await model.importSampleArchive().value
+        #expect(model.failure == nil)
+        #expect(!model.instagramLoginConfirmed)
+        #expect(model.canEvaluateLists)
+        let restored = try await fixture.restoredModel()
+        #expect(restored.queue.users == model.queue.users)
+        #expect(restored.followingNames == model.followingNames)
+        #expect(restored.followerNames == model.followerNames)
+        #expect(restored.sampleAccounts == model.sampleAccounts)
+        #expect(!restored.instagramLoginConfirmed)
+    }
+
+    @Test func importedSampleContainsOneHundredCompanyAccounts() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let model = try await fixture.restoredModel()
+        await model.importSampleArchive().value
+        #expect(model.failure == nil)
+        #expect(Set(model.followingNames + model.followerNames).count == 100)
+        #expect(model.sampleAccounts.count == 100)
+        #expect(model.queue.users.count == 60)
+        #expect(model.queue.done.isEmpty)
+        #expect(model.mutualUsers.count == 20)
+        #expect(model.reverseUsers.count == 20)
+        #expect(model.excluded.isEmpty)
+        #expect(model.nonMutualReviewed.isEmpty)
+        #expect(model.mutualReviewed.isEmpty)
+    }
+
     @Test func bundledArchiveUsesProductionParser() async throws {
         let url = try #require(Bundle(for: PeelModel.self).url(forResource: "Peel-Sample-Archive", withExtension: "zip"))
         let files = try InstagramZIPReader.extractLists(from: Data(contentsOf: url))
@@ -17,27 +95,27 @@ struct SampleArchiveTests {
         let result = try await ImportService().importZIP(url)
         let following = Set(result.following)
         let followers = Set(result.followers)
-        #expect(result.following.count == 35)
-        #expect(result.followers.count == 30)
-        #expect(following.count == 35)
-        #expect(followers.count == 30)
-        #expect(following.union(followers).count == 50)
-        #expect(following.intersection(followers).count == 15)
-        #expect(following.subtracting(followers).count == 20)
-        #expect(followers.subtracting(following).count == 15)
+        #expect(result.following.count == 80)
+        #expect(result.followers.count == 40)
+        #expect(following.count == 80)
+        #expect(followers.count == 40)
+        #expect(following.union(followers).count == 100)
+        #expect(following.intersection(followers).count == 20)
+        #expect(following.subtracting(followers).count == 60)
+        #expect(followers.subtracting(following).count == 20)
         #expect(Set(["apple", "google", "meta", "microsoft", "nvidia", "openai", "github", "adobe", "spotify", "figma"]).isSubset(of: following.union(followers)))
     }
 
     @Test func sampleAvatarsUseTheNormalProfilePhotoLoader() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
+        let demo = try await fixture.restoredModel()
         await demo.importSampleArchive().value
         try #require(demo.failure == nil)
         let page = Data(#"<meta property="og:image" content="https://cdninstagram.com/fixture.png">"#.utf8)
         let png = try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWQAAAABJRU5ErkJggg=="))
         let names = Set(demo.followingNames + demo.followerNames)
-        #expect(names.count == 50)
+        #expect(names.count == 100)
         let replies: [MockHTTPClient.Reply] = names.flatMap { _ in [.data(page), .data(png)] }
         let mock = MockHTTPClient(replies)
         let store = InstagramAvatarStore(client: mock)
@@ -47,195 +125,265 @@ struct SampleArchiveTests {
             #expect(store.image(for: username) != nil)
             await avatar.retry() // Already loaded photos reuse the normal memory cache.
         }
-        #expect(await mock.requests == 100)
-        #expect(store.images.count == 50)
+        #expect(await mock.requests == 200)
+        #expect(store.images.count == 100)
         #expect(store.failures.isEmpty)
         let requests = await mock.recordedRequests
         let profileURLs = Set(requests.compactMap { $0.request.url }.filter { $0.host == "www.instagram.com" })
         #expect(profileURLs == Set(names.compactMap { InstagramEndpoints.profile($0) }))
     }
 
-    @Test func sampleImportIsIsolatedAndStartsWithFreshProgress() async throws {
+    @Test func reloadStartsWithFreshProgressWithoutChangingLoginOrSafetyLimits() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
-        fixture.defaults.set(LegacyFixtures.queue, forKey: "peel-native-queue-v1")
-        fixture.defaults.set(LegacyFixtures.preferences, forKey: "peel-native-preferences-v1")
-        let store = MockProgressStore()
-        let demo = PeelModel(demo: true, defaults: fixture.defaults, progressStore: store)
-        await demo.importSampleArchive().value
-        #expect(demo.failure == nil)
-        #expect(demo.queue.users.count == 20)
-        #expect(demo.mutualUsers.count == 15)
-        #expect(demo.reverseUsers.count == 15)
-        #expect(demo.queue.done.isEmpty)
-        #expect(demo.excluded.isEmpty)
-        #expect(demo.nonMutualReviewed.isEmpty)
-        #expect(demo.mutualReviewed.isEmpty)
-        let first = try #require(demo.queue.users.first)
-        demo.markReviewed(first, mode: .unfollow)
-        await demo.importSampleArchive().value
-        #expect(demo.queue.done.isEmpty)
-        #expect(store.writes == 0)
-        #expect(fixture.defaults.data(forKey: "peel-native-queue-v1") == LegacyFixtures.queue)
-        #expect(fixture.defaults.data(forKey: "peel-native-preferences-v1") == LegacyFixtures.preferences)
-        let real = try await fixture.restoredModel()
-        await real.importSampleArchive().value
-        #expect(real.queue.users == ["peel_fixture_a", "peel_fixture_b"])
-        #expect(real.followingNames == ["peel_fixture_a", "peel_fixture_b", "peel_fixture_mutual"])
-    }
-    @Test func keepingSamplePersistsProgressWithoutCopyingDemoLoginAndEnablesLiveReview() async throws {
-        let fixture = try ModelFixture()
-        defer { fixture.cleanUp() }
-        let live = try await fixture.restoredModel()
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
-        await demo.importSampleArchive().value
-        let user = try #require(demo.queue.users.first)
-        demo.markReviewed(user, mode: .unfollow)
-        demo.toggleExclude(user)
-        let mutual = try #require(demo.mutualUsers.first)
-        demo.markReviewed(mutual, mode: .mutual)
-        try live.retainSampleLists(from: demo)
-        #expect(!live.isDemo)
-        #expect(!live.instagramLoginConfirmed)
-        #expect(live.queue.users.count == 20)
-        #expect(live.doneSet.contains(user))
-        #expect(live.excluded.contains(user))
-        #expect(live.mutualReviewed.contains(mutual))
-        let restored = try await fixture.restoredModel()
-        #expect(restored.mutualUsers.count == 15)
-        #expect(restored.doneSet.contains(user))
-        #expect(restored.excluded.contains(user))
-        #expect(!restored.instagramLoginConfirmed)
-        live.instagramLoginConfirmed = true
-        live.startBrowser(mode: .mutual, at: mutual)
-        #expect(live.instagramUser == mutual)
-        #expect(live.browserUsers.count == 15)
-        #expect(!live.demoRestrictionRequested)
+        let model = try await fixture.restoredModel()
+        model.instagramLoginConfirmed = true
+        model.safetyLimits.setDailyLimit(100)
+        model.safetyLimits.setEnabled(false)
+        _ = model.safetyLimits.recordReview("personal")
+        let before = fixture.defaults.data(forKey: SafetyLimitsStore.storageKey)
+        await model.importSampleArchive().value
+        try #require(model.failure == nil)
+        model.markReviewed("apple", mode: .unfollow)
+        model.toggleExclude("google")
+        await model.importSampleArchive(replacingExisting: true).value
+        try #require(model.failure == nil)
+        #expect(model.queue.done.isEmpty)
+        #expect(model.excluded.isEmpty)
+        #expect(model.instagramLoginConfirmed)
+        #expect(fixture.defaults.data(forKey: SafetyLimitsStore.storageKey) == before)
     }
 
-    @Test func keepingSampleNeverReplacesPersonalListsOrProgress() async throws {
+    @Test func sampleProgressBackupAndRestoreKeepProvenanceAndAllowNormalReview() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
-        let live = try await fixture.restoredModel()
-        live.excluded = ["personal"]
+        let model = try await fixture.restoredModel()
+        await model.importSampleArchive().value
+        try #require(model.failure == nil)
+        model.markReviewed("apple", mode: .unfollow)
+        model.toggleExclude("google")
+        model.markReviewed(model.mutualUsers[0], mode: .mutual)
+        let backup = try #require(model.exportFile())
+        defer { model.discardUnsharedExport(backup) }
+        model.resetLists()
+        #expect(model.sampleAccounts.isEmpty)
+        await model.restore(backup).value
+        #expect(model.failure == nil)
+        #expect(model.sampleAccounts.count == 100)
+        #expect(model.doneSet.contains("apple"))
+        #expect(model.excluded.contains("google"))
+        #expect(model.mutualReviewed.count == 1)
+        let restored = try await fixture.restoredModel()
+        restored.instagramLoginConfirmed = true
+        for mode in [ReviewMode.unfollow, .followers, .mutual] {
+            restored.startBrowser(mode: mode)
+            #expect(restored.instagramUser != nil)
+        }
+        restored.openInBrowser("apple")
+        restored.showBrowserUser("apple")
+        #expect(restored.instagramUser == "apple")
+        #expect(restored.failure == nil)
+    }
+
+    @Test func sampleNeverReplacesPersonalExclusionsWithoutConfirmation() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let model = try await fixture.restoredModel()
+        model.excluded = ["personal"]
         let before = fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey)
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
-        await demo.importSampleArchive().value
-        #expect(!live.canReceiveSampleLists)
-        #expect(throws: PeelError.invalidBackup) { try live.retainSampleLists(from: demo) }
-        #expect(live.excluded == ["personal"])
-        #expect(live.followingNames.isEmpty)
+        await model.importSampleArchive().value
+        #expect(model.failure?.error == .invalidBackup)
+        #expect(model.excluded == ["personal"])
         #expect(fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey) == before)
     }
 
-    @Test func failedSampleSaveLeavesBothWorkspacesIntactAndCanBeRetried() async throws {
+    @Test func failedEmptyWorkspaceSaveCanBeRetriedWithoutPublishingSample() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
         let store = MockProgressStore()
-        let live = PeelModel(defaults: fixture.defaults, progressStore: store)
-        await live.reloadSavedData().value
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
-        await demo.importSampleArchive().value
+        let model = PeelModel(defaults: fixture.defaults, progressStore: store)
+        await model.reloadSavedData().value
         store.failWrites = true
-        #expect(throws: PeelError.persistence) { try live.retainSampleLists(from: demo) }
-        #expect(live.queue.users.isEmpty)
-        #expect(live.followingNames.isEmpty)
+        await model.importSampleArchive().value
+        #expect(model.failure?.error == .persistence)
+        #expect(model.queue.users.isEmpty)
+        #expect(model.sampleAccounts.isEmpty)
         #expect(store.bytes.2 == nil)
-        #expect(demo.queue.users.count == 20)
-        #expect(live.canReceiveSampleLists)
         store.failWrites = false
-        try live.retainSampleLists(from: demo)
-        #expect(live.queue.users.count == 20)
-        #expect(store.writes == 1)
+        await model.importSampleArchive().value
+        #expect(model.failure == nil)
+        #expect(model.queue.users.count == 60)
     }
 
-    @Test func onlyCompletedSampleImportsCanBeKeptAndResetClearsEligibility() async throws {
+    @Test func resetClearsProvenanceButDoesNotChangeConfirmedLogin() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
-        let live = try await fixture.restoredModel()
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
-        #expect(throws: PeelError.invalidBackup) { try live.retainSampleLists(from: demo) }
-        await demo.importSampleArchive().value
-        #expect(demo.hasImportedSample)
-        demo.resetLists()
-        #expect(!demo.hasImportedSample)
-        #expect(throws: PeelError.invalidBackup) { try live.retainSampleLists(from: demo) }
-        #expect(throws: PeelError.invalidBackup) { try live.retainSampleLists(from: live) }
+        let model = try await fixture.restoredModel()
+        await model.importSampleArchive().value
+        try #require(model.failure == nil)
+        model.instagramLoginConfirmed = true
+        model.resetLists()
+        #expect(model.sampleAccounts.isEmpty)
+        #expect(model.canReceiveSampleLists)
+        #expect(model.instagramLoginConfirmed)
+        #expect((try await fixture.restoredModel()).sampleAccounts.isEmpty)
     }
 
-    @Test func restoringOrCorruptPersonalWorkspaceCannotReceiveSample() async throws {
+    @Test func restoringOrCorruptWorkspaceCannotBeReplacedEvenWithConfirmation() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
         fixture.defaults.set(Data("{broken".utf8), forKey: DefaultsProgressStore.queueKey)
-        let live = PeelModel(defaults: fixture.defaults)
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
-        #expect(!live.canReceiveSampleLists)
-        await demo.importSampleArchive().value
-        await live.reloadSavedData().value
-        #expect(!live.canReceiveSampleLists)
-        #expect(throws: PeelError.invalidBackup) { try live.retainSampleLists(from: demo) }
+        let model = PeelModel(defaults: fixture.defaults)
+        #expect(!model.canReceiveSampleLists)
+        await model.reloadSavedData().value
+        await model.importSampleArchive(replacingExisting: true).value
+        #expect(model.queue.users.isEmpty)
+        #expect(model.sampleAccounts.isEmpty)
         #expect(fixture.defaults.data(forKey: DefaultsProgressStore.queueKey) == Data("{broken".utf8))
     }
 
-    @Test func restrictedActionsAndCancelledExitLeaveDemoAndPersonalDataIntact() async throws {
+    @Test func sampleBrowserUsesNormalReviewCountingAndPreservesRealLogin() async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
-        let live = try await fixture.restoredModel()
-        let before = fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey)
-        let demo = PeelModel(demo: true, defaults: fixture.defaults)
-        let mode = PeelDemoMode()
-        mode.toggle()
-        demo.startBrowser(mode: .mutual)
-        #expect(demo.demoRestrictionRequested)
-        #expect(demo.instagramUser == nil)
-        mode.toggle()
-        #expect(mode.exitRequested)
-        #expect(mode.isEnabled)
-        mode.exitRequested = false // Native Cancel dismisses only the request.
-        #expect(mode.isEnabled)
-        #expect(live.followingNames.isEmpty)
-        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey) == before)
-        mode.exit()
-        #expect(!mode.isEnabled)
+        let model = try await fixture.restoredModel()
+        await model.importSampleArchive().value
+        try #require(model.failure == nil)
+        model.instagramLoginConfirmed = true
+        let before = fixture.defaults.data(forKey: SafetyLimitsStore.storageKey)
+        model.requestMassUnfollow()
+        model.openNext()
+        model.startBrowser(mode: .mutual)
+        let user = try #require(model.instagramUser)
+        #expect(!model.browserHistory.isEmpty)
+        #expect(model.failure == nil)
+        #expect(model.instagramLoginConfirmed)
+        #expect(fixture.defaults.data(forKey: SafetyLimitsStore.storageKey) == before)
+        model.startBrowser(mode: .unfollow, at: "apple")
+        model.profileDidLoad("apple", requestID: model.browserRequestID)
+        #expect(model.doneSet.contains("apple"))
+        #expect(model.safetyLimits.reviewedCount == 1)
+        #expect(user != "")
     }
 
-    @Test(arguments: [true, false])
-    func transferRejectsActiveImportsInEitherWorkspace(demoIsImporting: Bool) async throws {
+    @Test(arguments: [ReviewMode.unfollow, .followers, .mutual])
+    func samplePresetUsesNormalBrowserAndPersistenceWithoutConfirmingLogin(mode: ReviewMode) async throws {
         let fixture = try ModelFixture()
         defer { fixture.cleanUp() }
         let importer = ControlledImporter()
-        let live = PeelModel(defaults: fixture.defaults, importer: importer)
-        await live.reloadSavedData().value
-        let demo = PeelModel(demo: true, defaults: fixture.defaults,
-                             importer: demoIsImporting ? importer : ImportService())
-        if demoIsImporting {
-            let first = demo.importSampleArchive()
-            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-            while await importer.count < 1, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(5))
-            }
-            try #require(await importer.count == 1)
-            await importer.finish(0, following: ["apple"])
-            await first.value
-        } else {
-            await demo.importSampleArchive().value
-        }
-        try #require(demo.hasImportedSample)
-        let task = demoIsImporting ? demo.importSampleArchive()
-            : live.importZIP(URL(fileURLWithPath: "/pending.zip"))
-        #expect(throws: PeelError.invalidBackup) { try live.retainSampleLists(from: demo) }
-        #expect(live.followingNames.isEmpty)
-        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey) == nil)
-        let expectedCount = demoIsImporting ? 2 : 1
+        let model = PeelModel(defaults: fixture.defaults, importer: importer)
+        await model.reloadSavedData().value
+        let task = model.importSampleArchive()
         let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-        while await importer.count < expectedCount, ContinuousClock.now < deadline {
-            try await Task.sleep(for: .milliseconds(5))
-        }
-        try #require(await importer.count == expectedCount)
-        if demoIsImporting { demo.cancelOperation() } else { live.cancelOperation() }
-        await importer.finish(expectedCount - 1, following: ["stale"])
+        while await importer.count < 1, ContinuousClock.now < deadline { await Task.yield() }
+        try #require(await importer.count == 1)
+        await importer.finish(0, following: ["apple", "google"], followers: ["google", "meta"])
         await task.value
-        #expect(live.followingNames.isEmpty)
+        try #require(model.failure == nil)
+        #expect(!model.instagramLoginConfirmed)
+        model.startBrowser(mode: mode)
+        let user = try #require(model.instagramUser)
+        let request = model.browserRequestID
+        model.profileDidLoad(user, requestID: request)
+        #expect(model.reviewed(mode).contains(user))
+        #expect(model.instagramUser == user)
+        #expect(model.browserRequestID == request)
+        #expect(model.failure == nil)
+        #expect(!model.instagramLoginConfirmed)
+        #expect(model.safetyLimits.reviewedCount == (mode == .unfollow ? 1 : 0))
+        let restored = try await fixture.restoredModel()
+        #expect(restored.reviewed(mode).contains(user))
+        #expect(restored.sampleAccounts == model.sampleAccounts)
+        #expect(!restored.instagramLoginConfirmed)
     }
 
+    @Test(arguments: [false, true])
+    func activeImportOrStaleCompletionCannotReplacePersonalWorkspace(cancelSample: Bool) async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let importer = ControlledImporter()
+        let model = PeelModel(defaults: fixture.defaults, importer: importer)
+        await model.reloadSavedData().value
+        model.queue = QueueState(users: ["personal"])
+        let before = fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey)
+        let task = cancelSample ? model.importSampleArchive(replacingExisting: true)
+            : model.importZIP(URL(fileURLWithPath: "/pending.zip"))
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while await importer.count < 1, ContinuousClock.now < deadline { await Task.yield() }
+        try #require(await importer.count == 1)
+        if !cancelSample {
+            await model.importSampleArchive(replacingExisting: true).value
+            #expect(await importer.count == 1)
+        }
+        model.cancelOperation()
+        await importer.finish(0, following: ["stale"])
+        await task.value
+        #expect(model.queue.users == ["personal"])
+        #expect(model.sampleAccounts.isEmpty)
+        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey) == before)
+    }
+
+    @Test(arguments: ["invalid/name", ""])
+    func invalidSampleImportPreservesSavedWorkspace(invalidName: String) async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let importer = ControlledImporter()
+        let model = PeelModel(defaults: fixture.defaults, importer: importer)
+        await model.reloadSavedData().value
+        model.queue = QueueState(users: ["personal"], done: ["personal"])
+        let before = fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey)
+        let task = model.importSampleArchive(replacingExisting: true)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while await importer.count < 1, ContinuousClock.now < deadline { await Task.yield() }
+        try #require(await importer.count == 1)
+        await importer.finish(0, following: [invalidName])
+        await task.value
+        #expect(model.failure?.error == .invalidBackup)
+        #expect(model.queue.done == ["personal"])
+        #expect(model.sampleAccounts.isEmpty)
+        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey) == before)
+    }
+
+    @Test(arguments: [PeelError.unreadableFile, .invalidArchive])
+    func unreadableOrMalformedSamplePreservesPersonalData(error: PeelError) async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let importer = ControlledImporter()
+        let model = PeelModel(defaults: fixture.defaults, importer: importer)
+        await model.reloadSavedData().value
+        model.queue = QueueState(users: ["personal"], done: ["personal"])
+        model.instagramLoginConfirmed = true
+        let before = fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey)
+        let task = model.importSampleArchive(replacingExisting: true)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while await importer.count < 1, ContinuousClock.now < deadline { await Task.yield() }
+        try #require(await importer.count == 1)
+        await importer.fail(0, error: error)
+        await task.value
+        #expect(model.failure?.error == error)
+        #expect(model.queue.done == ["personal"])
+        #expect(model.instagramLoginConfirmed)
+        #expect(model.sampleAccounts.isEmpty)
+        #expect(fixture.defaults.data(forKey: DefaultsProgressStore.checkpointKey) == before)
+    }
+
+    @Test func legacySampleSaveAndBackupWithoutProvenanceRemainProtected() async throws {
+        let fixture = try ModelFixture()
+        defer { fixture.cleanUp() }
+        let model = try await fixture.restoredModel()
+        await model.importSampleArchive().value
+        try #require(model.failure == nil)
+        var legacy = model.snapshot
+        legacy.preferences.sampleAccounts = nil
+        let store = MockProgressStore()
+        try store.save(legacy)
+        let restored = PeelModel(defaults: fixture.defaults, progressStore: store)
+        await restored.reloadSavedData().value
+        #expect(restored.sampleAccounts.count == 100)
+        let file = ProgressFile(exportedAt: "legacy", state: legacy.queue,
+            importedFollowing: legacy.preferences.following, importedFollowers: legacy.preferences.followers)
+        let decoded = try SavedStateValidator.backup(file, merging: .empty)
+        #expect(decoded.sampleAccounts.count == 100)
+        let oldPersonal = try JSONDecoder().decode(ProgressFile.self, from: LegacyFixtures.backup)
+        #expect(try SavedStateValidator.backup(oldPersonal, merging: .empty).sampleAccounts.isEmpty)
+    }
 }

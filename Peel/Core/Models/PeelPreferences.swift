@@ -6,4 +6,5 @@ struct PeelPreferences: Codable, Sendable {
     var mutualReviewed: [String]?
     var followers: [String]
     var following: [String]
+    var sampleAccounts: [String]? = nil
 }

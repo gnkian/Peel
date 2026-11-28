@@ -139,7 +139,7 @@ struct PeelMenuView: View {
 
 
         }
-        .operationFeedback(model: model, enabled: !showExportGuide, chooseRestore: model.isDemo ? nil : { importRequest = .backup })
+        .operationFeedback(model: model, enabled: !showExportGuide, chooseRestore: { importRequest = .backup })
         .tint(.primary)
     }
 
@@ -224,7 +224,6 @@ struct PeelMenuView: View {
             .disabled(avatarStore.isClearingCache)
             .accessibilityIdentifier("clearPhotoCache")
             Button(role: model.instagramLoginConfirmed ? .destructive : nil) {
-                guard model.requireLiveMode() else { return }
                 if model.instagramLoginConfirmed { showLogoutConfirmation = true }
                 else { showingLogin = true }
             } label: {
@@ -270,7 +269,7 @@ struct PeelMenuView: View {
         }
         .alert("Log out of Instagram?", isPresented: $showLogoutConfirmation) {
             Button("Log Out", role: .destructive) {
-                guard !model.isDemo, model.instagramLoginConfirmed else { return }
+                guard model.instagramLoginConfirmed else { return }
                 loggingOut = true
                 Task {
                     await model.signOut()
