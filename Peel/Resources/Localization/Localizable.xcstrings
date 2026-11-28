@@ -119,6 +119,12 @@
     "About" : {
 
     },
+    "Account age alone does not guarantee higher activity allowances." : {
+
+    },
+    "Account for activity outside Peel" : {
+
+    },
     "Accounts that don't follow you back" : {
 
     },
@@ -140,7 +146,34 @@
     "Avatar requests" : {
 
     },
+    "Avoid aggressive account cleanup shortly after creating an Instagram account." : {
+
+    },
+    "Avoid automation and unauthorised services" : {
+
+    },
+    "Avoid bots, scripts and services that perform Instagram actions on your behalf." : {
+
+    },
+    "Avoid excessive activity" : {
+
+    },
+    "Avoid excessive following, unfollowing, liking or commenting within the same period." : {
+
+    },
+    "Avoid prolonged, uninterrupted unfollowing sessions." : {
+
+    },
+    "Avoid services offering artificial followers, likes or engagement." : {
+
+    },
+    "Avoid unfollowing large numbers of accounts in a short period." : {
+
+    },
     "Backups and sharing" : {
+
+    },
+    "Be cautious with newer accounts" : {
 
     },
     "By Ian Gnk" : {
@@ -219,6 +252,21 @@
 
     },
     "DEMO MODE · Fictional data" : {
+
+    },
+    "Do not attempt to bypass restrictions using VPNs, proxies, alternative devices or other applications." : {
+
+    },
+    "Do not provide your Instagram credentials to untrusted third-party services." : {
+
+    },
+    "Do not repeatedly attempt an action that Instagram has blocked." : {
+
+    },
+    "Do not treat your daily allowance as a target that must be reached." : {
+
+    },
+    "Do not use automated following or unfollowing tools." : {
 
     },
     "Done" : {
@@ -339,6 +387,9 @@
     "Instagram Could Not Load" : {
 
     },
+    "Instagram does not publicly disclose its exact unfollow thresholds. Peel's recommended configurations are independent presets and are not official Meta limits." : {
+
+    },
     "Instagram Export" : {
 
     },
@@ -349,6 +400,21 @@
 
     },
     "Instagram returned an error (%lld). Try again later." : {
+
+    },
+    "Instagram Account Status" : {
+
+    },
+    "Instagram Community Standards" : {
+
+    },
+    "Instagram Terms of Use" : {
+
+    },
+    "Official Instagram Resources" : {
+
+    },
+    "Instagram uses automated systems to detect spam, suspicious behaviour and excessive account activity. Following these guidelines may help reduce the risk of temporary restrictions." : {
 
     },
     "Instagram website sessions" : {
@@ -437,10 +503,16 @@
     "New: under 12 months. Established: 12 months or older. Peel presets, no limit guarantees account safety." : {
 
     },
+    "Newly created accounts may be more susceptible to activity restrictions." : {
+
+    },
     "Next Account" : {
 
     },
     "No accounts in this list." : {
+
+    },
+    "No configuration guarantees protection against account restrictions, regardless of account age." : {
 
     },
     "No Exclusions" : {
@@ -491,10 +563,16 @@
     "Peel %@ is available. Open GitHub to view the release. Updates are installed manually." : {
       "comment" : "The variable is the newer Peel release version number."
     },
+    "Peel cannot monitor actions performed directly through Instagram or other applications. Consider your overall Instagram activity before continuing a review session." : {
+
+    },
     "Peel compares imported usernames on your device. It shows accounts that don't follow you back, your followers, and mutual accounts." : {
 
     },
     "Peel demo mode" : {
+
+    },
+    "Peel counts unique profile reviews, not confirmed unfollows. Its safety limits are intended to encourage responsible account management." : {
 
     },
     "Peel opens Instagram in an in-app browser. You sign in on Instagram's website, not to a Peel account. Peel does not collect or store your password; Instagram may retain website session data." : {
@@ -545,6 +623,9 @@
     "Progress could not be saved. Your last saved state has been kept. Retry before continuing." : {
 
     },
+    "Protect Your Instagram Account" : {
+
+    },
     "Recommended Configuration" : {
 
     },
@@ -572,6 +653,9 @@
     "Reset Lists clears imported lists, exclusions, and review progress while keeping the website session. Log Out requests removal of matching Instagram and Meta website data in Peel; imported lists and progress remain saved." : {
 
     },
+    "Respect Instagram restrictions" : {
+
+    },
     "Restore Backup" : {
 
     },
@@ -582,6 +666,9 @@
 
     },
     "Restoring your lists…" : {
+
+    },
+    "Resume activity only after Instagram has lifted the restriction." : {
 
     },
     "Retry" : {
@@ -608,6 +695,12 @@
           }
         }
       }
+    },
+    "Safety Guidelines" : {
+
+    },
+    "Safety Limits" : {
+
     },
     "Safety Limits are off" : {
 
@@ -655,6 +748,9 @@
 
     },
     "Start Review" : {
+
+    },
+    "Stop unfollowing immediately if Instagram displays an activity restriction, spam warning or security challenge." : {
 
     },
     "The backup could not be written. Check available storage and try again." : {
@@ -720,6 +816,9 @@
     "Unable to read selected file." : {
 
     },
+    "Understand Peel's Safety Limits" : {
+
+    },
     "Unfollow" : {
 
     },
@@ -727,6 +826,9 @@
 
     },
     "Update Available" : {
+
+    },
+    "Use conservative safety limits if your account has been inactive for an extended period." : {
 
     },
     "Use Instagram's Accounts Center to request a Followers and following export. Instagram prepares it asynchronously. Download the ZIP and import it directly into Peel; no extraction is needed." : {
