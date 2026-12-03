@@ -128,8 +128,8 @@ Don't have a computer? (More technical)
 Have a Certificate? 
 
 <p align="center">
-  <a href="https://flarestore.app/signer/"><img src="https://img.shields.io/badge/Sign_with-FlareStore-F97316?style=for-the-badge" alt="Sign with FlareStore" /></a>
-  <a href="https://rustsign.com/"><img src="https://img.shields.io/badge/Sign_with-RustSign-B7410E?style=for-the-badge" alt="Sign with RustSign" /></a>
+  <a href="https://certflix.app/"><img src="https://img.shields.io/badge/Get_a_certificate-CertFlix-F97316?style=for-the-badge" alt="Get a certificate | CertFlix" /></a>
+  <a href="https://github.com/faroukbmiled/RyukSign"><img src="https://img.shields.io/badge/Sign_with-RyukSign-B7410E?style=for-the-badge" alt="Sign with RyukSign" /></a>
 </p>
 
 ### Requirements
@@ -178,23 +178,15 @@ Use AltStore Classic rather than AltStore PAL for individual IPA installation.
 
 - Free Apple Account signing typically requires renewal every seven days.
 
-### FlareStore
+### CertFlix
 
 1. Download the Peel IPA and save it to Files.
-2. Open the [FlareStore Web Signer](https://flarestore.app/signer/).
-3. Select the Peel IPA, your `.p12` certificate and matching `.mobileprovision` profile.
-4. Enter the certificate password if required, then select **Sign Application**.
-5. Follow the signer's installation instructions on your device.
+2. Open [CertFlix](https://certflix.app/).
+3. Follow the service's signing and installation instructions for your device.
 
-### RustSign
+### RyukSign
 
-For certificates managed through RustSign:
-
-1. Download the Peel IPA and save it to Files.
-2. Open [RustSign](https://rustsign.com/) and follow its Discord link.
-3. Use `/forge` in the bot channel to open your signing dashboard.
-4. Select **Upload App** and provide the Peel IPA.
-5. Follow the bot's signing and installation instructions for your registered device.
+Use [RyukSign](https://github.com/faroukbmiled/RyukSign) to sign and install the Peel IPA on your device with your own `.p12` certificate and `.mobileprovision` profile. Follow the setup and installation instructions in its official repository.
 
 
 ## Getting started with Xcode
